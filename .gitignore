@@ -1,0 +1,15 @@
+build/
+dist/
+# Game data, saves and run outputs never belong in the repository.
+*.iso
+*.gcm
+*.rvz
+*.ciso
+*.profraw
+*.profdata
+gamefiles/
+saves/
+runtime/
+# Catalogue images are device captures of the game; the packager includes them when present.
+packaging/ports/*/screenshot.jpg
+packaging/ports/*/cover.jpg

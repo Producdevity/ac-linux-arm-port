@@ -1,0 +1,38 @@
+Reason: the left shoulder joins the left trigger on the GameCube L, also for legacy input
+configs, and face buttons follow their Nintendo labels (src/controller_defaults.cpp).
+
+diff --git a/pc/src/acgc_input_profiles.cpp b/pc/src/acgc_input_profiles.cpp
+index 300886a1..162b4b78 100644
+--- a/pc/src/acgc_input_profiles.cpp
++++ b/pc/src/acgc_input_profiles.cpp
+@@ -1,4 +1,5 @@
+ #include "acgc/input_profiles.hpp"
++#include "acgc/controller_defaults.hpp"
+ #include <borealis/log.hpp>
+ 
+ namespace acgc::input {
+@@ -42,6 +43,7 @@ void register_defaults() {
+         });
+     }
+     aurora::pad::set_default_keyboard_bindings(0, std::move(bindings));
++    register_handheld_controller_defaults();
+ }
+ 
+ bool save_profiles() {
+diff --git a/pc/src/acgc_legacy_input.cpp b/pc/src/acgc_legacy_input.cpp
+index 4b2039d0..95e26d6d 100644
+--- a/pc/src/acgc_legacy_input.cpp
++++ b/pc/src/acgc_legacy_input.cpp
+@@ -260,6 +260,12 @@ LegacyInputLoadResult prepare_legacy_input(
+             }
+             s_controllerFallback[axis] = std::move(analog);
+         }
++        // L1 joins L2 on the digital L, as in the defaults.
++        if (entry.padButton == PAD_TRIGGER_L && physical.kind == NativeInputKind::Axis &&
++            physical.value == SDL_GAMEPAD_AXIS_LEFT_TRIGGER) {
++            list.push_back({ .input = { .control = PhysicalInput::GamepadButton{ SDL_GAMEPAD_BUTTON_LEFT_SHOULDER } },
++                .target = control });
++        }
+     }
+     result.controllerDefaultsApplied = !s_controllerFallback.empty();
+ 

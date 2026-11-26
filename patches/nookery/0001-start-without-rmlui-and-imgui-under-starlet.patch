@@ -1,0 +1,117 @@
+Reason: with AURORA_RENDERER=starlet Aurora creates no RmlUi or ImGui context, so the game starts
+without the host menu when a disc is given on the command line and skips the ImGui debug UI.
+DC*Range report CPU writes to Starlet, and CMake adds the port's own sources (src/port.cmake).
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 0b39e9df..75acc1a3 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -504,6 +504,9 @@ target_link_libraries(acgc PRIVATE
+     aurora::vi
+ )
+ 
++# The Linux ARM port's own sources and its Starlet settings (src/port.cmake of ac-linux-arm-port).
++include("${ACGC_PORT_DIR}/port.cmake")
++
+ set_target_properties(acgc PROPERTIES
+     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+ )
+diff --git a/pc/src/aurora_debug.cpp b/pc/src/aurora_debug.cpp
+index 04395b8b..60e8f33c 100644
+--- a/pc/src/aurora_debug.cpp
++++ b/pc/src/aurora_debug.cpp
+@@ -142,6 +142,10 @@ void ac_debug_imgui_init(const AuroraWindowSize*)
+ void ac_debug_imgui_draw(void)
+ {
+     ZoneScoped;
++    // Aurora creates no ImGui context when Starlet draws.
++    if (!ImGui::GetCurrentContext()) {
++        return;
++    }
+     if (ImGui::IsKeyPressed(ImGuiKey_F3, false)) {
+         g_pc_debug_ui_visible = !g_pc_debug_ui_visible;
+     }
+diff --git a/pc/src/aurora_main.cpp b/pc/src/aurora_main.cpp
+index a34ce5cb..1bd538bf 100644
+--- a/pc/src/aurora_main.cpp
++++ b/pc/src/aurora_main.cpp
+@@ -604,7 +604,11 @@ int main(int argc, char* argv[]) {
+     acgc::controller_ports::initialize();
+     acgc::apply_legacy_keyboard_input();
+     acgc::observe_runtime_settings();
+-    if (!acgc::ui::initialize()) {
++    // Starlet draws without RmlUi, so the host menu and the launcher are unavailable under it.
++    const char* renderer = std::getenv("AURORA_RENDERER");
++    const bool starletRenderer = renderer != nullptr && std::strcmp(renderer, "starlet") == 0;
++    const bool hostMenu = acgc::ui::initialize();
++    if (!hostMenu && !starletRenderer) {
+         UiLog.error("Could not initialize the Aurora host menu");
+         aurora_shutdown();
+         return 1;
+@@ -622,6 +626,12 @@ int main(int argc, char* argv[]) {
+         }
+     }
+ 
++    if (!launch && !hostMenu) {
++        UiLog.error("AURORA_RENDERER=starlet has no launcher: pass --disc <image> with a supported Animal Crossing image");
++        aurora_shutdown();
++        return 1;
++    }
++
+     if (!launch) {
+         acgc::ui::ensure_prelaunch_initialized();
+         auto& state = acgc::ui::prelaunch_state();
+diff --git a/pc/src/aurora_platform.cpp b/pc/src/aurora_platform.cpp
+index 71a64ae2..64bc46de 100644
+--- a/pc/src/aurora_platform.cpp
++++ b/pc/src/aurora_platform.cpp
+@@ -533,15 +533,29 @@ void OSCancelAlarm(OSAlarm* alarm) {
+     remove_pending_alarm(scheduler, alarm);
+ }
+ 
+-void DCFlushRange(void*, u32) {
++#ifdef ACGC_STARLET
++// Starlet reads the memory the GPU uses from these ranges when a frame drains, so it needs to know
++// which ones the CPU wrote.
++extern "C" void aurora_starlet_note_write(const void* pointer, unsigned size);
++#define ACGC_NOTE_WRITE(address, size) aurora_starlet_note_write(address, size)
++#else
++#define ACGC_NOTE_WRITE(address, size) ((void)0)
++#endif
++
++void DCFlushRange(void* address, u32 size) {
++    ACGC_NOTE_WRITE(address, size);
+ }
+-void DCFlushRangeNoSync(void*, u32) {
++void DCFlushRangeNoSync(void* address, u32 size) {
++    ACGC_NOTE_WRITE(address, size);
+ }
+-void DCInvalidateRange(void*, u32) {
++void DCInvalidateRange(void* address, u32 size) {
++    ACGC_NOTE_WRITE(address, size);
+ }
+-void DCStoreRange(void*, u32) {
++void DCStoreRange(void* address, u32 size) {
++    ACGC_NOTE_WRITE(address, size);
+ }
+-void DCStoreRangeNoSync(void*, u32) {
++void DCStoreRangeNoSync(void* address, u32 size) {
++    ACGC_NOTE_WRITE(address, size);
+ }
+ void DCTouchRange(void*, u32) {
+ }
+diff --git a/pc/src/ui/ui.cpp b/pc/src/ui/ui.cpp
+index 0493a262..aa6d2038 100644
+--- a/pc/src/ui/ui.cpp
++++ b/pc/src/ui/ui.cpp
+@@ -106,6 +106,10 @@ bool initialized() noexcept {
+ }
+ 
+ void shutdown() noexcept {
++    // Nothing was set up when Aurora has no RmlUi (AURORA_RENDERER=starlet).
++    if (!aurora::rmlui::is_initialized()) {
++        return;
++    }
+     theme::detach();
+     aurora::input::unregister_layer(sMenuLayer);
+     sMenuLayer = aurora::input::kInvalidLayerId;

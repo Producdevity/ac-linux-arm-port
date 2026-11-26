@@ -1,0 +1,121 @@
+Reason: an option (on by default) shows the rest of the current page of dialogue at once while L
+is held. Based on Dia2809/ACGC-PC-Port b470306e.
+
+diff --git a/pc/include/acgc/settings.hpp b/pc/include/acgc/settings.hpp
+index 299309e3..7fa7627a 100644
+--- a/pc/include/acgc/settings.hpp
++++ b/pc/include/acgc/settings.hpp
+@@ -105,6 +105,7 @@ struct UserSettings {
+         borealis::config::Var<bool> borderlessAcres;
+         borealis::config::Var<bool> pillarboxNes;
+         borealis::config::Var<bool> fastText;
++        borealis::config::Var<bool> instantText;
+         borealis::config::Var<TravelMoveOutChance> travelMoveOutChance;
+ 
+         explicit Enhancements(borealis::config::Registry& registry);
+diff --git a/pc/include/pc_settings.h b/pc/include/pc_settings.h
+index e9473a6e..076cf3c8 100644
+--- a/pc/include/pc_settings.h
++++ b/pc/include/pc_settings.h
+@@ -20,6 +20,7 @@ typedef struct {
+     int stick_deadzone;   /* Gamepad main stick deadzone, percent 0-40 (default 12) */
+     int cstick_deadzone;  /* Gamepad C-stick deadzone, percent 0-40 (default 12) */
+     int fast_text;        /* 0=normal (B latches fast text per message), 1=always fast text */
++    int instant_text;     /* 0=off, 1=holding L shows the whole page of dialogue at once */
+     int travel_move_out_chance; /* Percent chance the moving villager follows a traveler: 10, 50 or 100 (default) */
+     int hud_at_edges;     /* 0=corner HUD stays in the centered 4:3 area, 1=anchored to widescreen edges */
+ } PCSettings;
+diff --git a/pc/res/lang/en.json b/pc/res/lang/en.json
+index 3e5ccee8..7f16e63c 100644
+--- a/pc/res/lang/en.json
++++ b/pc/res/lang/en.json
+@@ -186,6 +186,8 @@
+   "settings.gameplay.borderless_acres_help": "Move freely across acre boundaries.",
+   "settings.gameplay.fast_text": "Always Fast Text",
+   "settings.gameplay.fast_text_help": "Show all dialogue at fast speed, as if B were pressed.",
++  "settings.gameplay.instant_text": "Hold L for Instant Text",
++  "settings.gameplay.instant_text_help": "Holding L shows the rest of the current page of dialogue at once.",
+   "settings.gameplay.nes_aspect": "NES 4:3 Aspect",
+   "settings.gameplay.nes_aspect_help": "Display NES games in their original 4:3 aspect ratio.",
+   "settings.gameplay.original_section": "Original Experience",
+diff --git a/pc/src/acgc_settings.cpp b/pc/src/acgc_settings.cpp
+index c9bfd802..d4106d18 100644
+--- a/pc/src/acgc_settings.cpp
++++ b/pc/src/acgc_settings.cpp
+@@ -240,6 +240,7 @@ UserSettings::Enhancements::Enhancements(borealis::config::Registry& registry)
+       disableShopVisitorRequirement(registry, "gameplay.disableShopVisitorRequirement", false),
+       borderlessAcres(registry, "gameplay.borderlessAcres", true),
+       pillarboxNes(registry, "gameplay.pillarboxNes", true), fastText(registry, "gameplay.fastText", true),
++      instantText(registry, "gameplay.instantText", true),
+       travelMoveOutChance(registry, "gameplay.travelMoveOutChance", TravelMoveOutChance::Default)
+ {
+ }
+@@ -343,6 +344,7 @@ void apply_settings_bridge(bool refreshGameplay)
+     g_pc_settings.borderless_acres = current.enhancements.borderlessAcres.get() ? 1 : 0;
+     g_pc_settings.nes_aspect = current.enhancements.pillarboxNes.get() ? 1 : 0;
+     g_pc_settings.fast_text = current.enhancements.fastText.get() ? 1 : 0;
++    g_pc_settings.instant_text = current.enhancements.instantText.get() ? 1 : 0;
+     switch (current.enhancements.travelMoveOutChance.get()) {
+         case TravelMoveOutChance::Ten:
+             g_pc_settings.travel_move_out_chance = 10;
+diff --git a/pc/src/ui/settings.cpp b/pc/src/ui/settings.cpp
+index bd2b09f3..20ba430c 100644
+--- a/pc/src/ui/settings.cpp
++++ b/pc/src/ui/settings.cpp
+@@ -659,6 +659,8 @@ SettingsWindow::SettingsWindow()
+                  localization::get("settings.gameplay.borderless_acres_help"));
+         add_bool(left, right, current.enhancements.fastText, localization::get("settings.gameplay.fast_text"),
+                  localization::get("settings.gameplay.fast_text_help"));
++        add_bool(left, right, current.enhancements.instantText, localization::get("settings.gameplay.instant_text"),
++                 localization::get("settings.gameplay.instant_text_help"));
+         add_bool(left, right, current.enhancements.pillarboxNes, localization::get("settings.gameplay.nes_aspect"),
+                  localization::get("settings.gameplay.nes_aspect_help"));
+     });
+diff --git a/src/game/m_msg_cursol.c_inc b/src/game/m_msg_cursol.c_inc
+index 77ce5345..01893bd9 100644
+--- a/src/game/m_msg_cursol.c_inc
++++ b/src/game/m_msg_cursol.c_inc
+@@ -1119,6 +1119,9 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
+   int choice_hidden = mChoice_check_main_index(&msg_p->choice_window) == mChoice_MAIN_HIDE;
+   int res = TRUE;
+   int utter = FALSE;
++#ifdef PC_ENHANCEMENTS
++  int instant = FALSE;
++#endif
+ 
+ #ifdef PC_ENHANCEMENTS
+   /* B latches fast text for the rest of the message; L/R or DPAD also speed it up */
+@@ -1128,6 +1131,9 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
+        chkButton(BUTTON_DDOWN) || chkButton(BUTTON_DUP) || chkButton(BUTTON_DLEFT) || chkButton(BUTTON_DRIGHT))) {
+     msg_p->status_flags |= mMsg_STATUS_FLAG_FAST_TEXT;
+   }
++  /* Holding L fills the current page in one frame */
++  instant = g_pc_settings.instant_text && !mEv_IsTitleDemo() && chkButton(BUTTON_L) &&
++            (msg_p->status_flags & mMsg_STATUS_FLAG_CURSOL_JUST) == 0;
+ #else
+   if ((msg_p->status_flags & mMsg_STATUS_FLAG_CURSOL_JUST) == 0) {
+     int fast_text = chkButton(BUTTON_B);
+@@ -1150,6 +1156,11 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
+   if (msg_p->cancel_flag  && (msg_p->status_flags & mMsg_STATUS_FLAG_CURSOL_JUST) == 0) {
+     *cursor_timer = 0.0f;
+   }
++#ifdef PC_ENHANCEMENTS
++  else if (instant) {
++    *cursor_timer = 0.0f;
++  }
++#endif
+   else if (mMsg_Cursol_IsFastText(msg_p)) {
+     /* Fast text drains at 2x. Also skips pauses. */
+     *cursor_timer = MIN(*cursor_timer, mMsg_Cursol_FrameStep(msg_p));
+@@ -1239,7 +1250,11 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
+           if (mMsg_sound_CodeVoice(msg_p, cur_idx)) {
+             utter = TRUE;
+           }
++#ifdef PC_ENHANCEMENTS
++          if (*cursor_timer > 0.0f && !instant) {
++#else
+           if (*cursor_timer > 0.0f) {
++#endif
+             break;
+           }
+         }

@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "name": "animalcrossing.zip",
+  "items": [
+    "Animal Crossing.sh",
+    "animalcrossing"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Animal Crossing",
+    "porter": [
+      "Producdevity"
+    ],
+    "desc": "A native port of Animal Crossing for the GameCube, built from Nookery, the PC port of the ac-decomp decompilation, and drawn by Starlet through OpenGL ES.",
+    "desc_md": null,
+    "inst": "Copy your own disc image of Animal Crossing (USA, GAFE01, revision 0) as .iso, .gcm, .rvz or .ciso to the animalcrossing/gamefiles folder, next to the Animal Crossing launcher in your ports folder.",
+    "inst_md": null,
+    "genres": [
+      "simulation"
+    ],
+    "image": null,
+    "rtr": false,
+    "exp": true,
+    "runtime": [],
+    "store": [],
+    "availability": "paid",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": "2.31"
+  }
+}

@@ -1,0 +1,204 @@
+/* Included at the end of m_map_ovl.c: reads the map menu's static tables and labels for the
+   second screen's town map (pc_town_map.h). */
+#include <string.h>
+#include "pc_town_map.h"
+#include "m_play.h"
+#include "m_scene_table.h"
+#include "dataobject.h"
+
+extern u8 kan_win_w3_tex[];
+extern u8 kan_win_cursor_tex[];
+
+static int pc_town_map_scene_shows_town(int scene) {
+    switch (scene) {
+        case SCENE_TITLE_DEMO:
+        case SCENE_START_DEMO:
+        case SCENE_START_DEMO2:
+        case SCENE_START_DEMO3:
+        case SCENE_PLAYERSELECT:
+        case SCENE_PLAYERSELECT_2:
+        case SCENE_PLAYERSELECT_3:
+        case SCENE_PLAYERSELECT_SAVE:
+            return FALSE;
+        default:
+            return TRUE;
+    }
+}
+
+static void pc_town_map_add_label(pc_town_map_state* out, int bx, int bz, const u8* str, int len, int kind) {
+    unsigned char* kinds = out->label_kind[bz][bx];
+    int n = 0;
+
+    while (n < PC_TOWN_MAP_LABELS && kinds[n] != 0) {
+        n++;
+    }
+    if (n == PC_TOWN_MAP_LABELS) {
+        return;
+    }
+    memset(out->label[bz][bx][n], CHAR_SPACE, 8);
+    memcpy(out->label[bz][bx][n], str, len < 8 ? len : 8);
+    kinds[n] = (unsigned char)kind;
+}
+
+/* mNpc_LoadNpcNameString reads ARAM; names only change when a villager moves in. */
+static void pc_town_map_animal_name(u8* dst, mActor_name_t npc_id) {
+    static mActor_name_t cached_id[ANIMAL_NUM_MAX];
+    static u8 cached_name[ANIMAL_NUM_MAX][ANIMAL_NAME_LEN];
+    int i;
+
+    for (i = 0; i < ANIMAL_NUM_MAX; i++) {
+        if (cached_id[i] == npc_id) {
+            memcpy(dst, cached_name[i], ANIMAL_NAME_LEN);
+            return;
+        }
+    }
+    for (i = 0; i < ANIMAL_NUM_MAX - 1 && cached_id[i] != 0; i++) {
+    }
+    mNpc_GetNpcWorldNameTableNo(cached_name[i], npc_id);
+    cached_id[i] = npc_id;
+    memcpy(dst, cached_name[i], ANIMAL_NAME_LEN);
+}
+
+/* The labels mMP_set_house_data and mMP_set_field_data give each acre. */
+static void pc_town_map_read_labels(pc_town_map_state* out) {
+    static u8 free_str[PLAYER_NAME_LEN] = "free    ";
+    Private_c* priv = Save_Get(private_data);
+    Animal_c* animal = Save_Get(animals);
+    int layer[ANIMAL_NUM_MAX];
+    int order[ANIMAL_NUM_MAX];
+    int count = 0;
+    int players = 0;
+    int i;
+    int j;
+
+    for (i = 0; i < PLAYER_NUM; i++, priv++) {
+        if (mPr_CheckPrivate(priv) == TRUE && (Common_Get(now_private) != priv || mEv_CheckFirstIntro() == FALSE)) {
+            pc_town_map_add_label(out, 2, 1, priv->player_ID.player_name, PLAYER_NAME_LEN, PC_TOWN_MAP_RESIDENT);
+            players++;
+        }
+    }
+    for (; players < PLAYER_NUM; players++) {
+        pc_town_map_add_label(out, 2, 1, free_str, PLAYER_NAME_LEN, PC_TOWN_MAP_FREE_HOUSE);
+    }
+
+    for (i = 0; i < ANIMAL_NUM_MAX; i++) {
+        if (mNpc_CheckFreeAnimalInfo(&animal[i]) == FALSE && animal[i].home_info.block_x >= 1 &&
+            animal[i].home_info.block_x <= FG_BLOCK_X_NUM && animal[i].home_info.block_z >= 1 &&
+            animal[i].home_info.block_z <= FG_BLOCK_Z_NUM) {
+            layer[i] = mMP_check_layer(Common_Get(npclist[i].house_position.y));
+            for (j = count; j > 0 && layer[order[j - 1]] > layer[i]; j--) {
+                order[j] = order[j - 1];
+            }
+            order[j] = i;
+            count++;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        Animal_c* a = &animal[order[i]];
+        u8 name[ANIMAL_NAME_LEN];
+
+        pc_town_map_animal_name(name, a->id.npc_id);
+        pc_town_map_add_label(out, a->home_info.block_x - 1, a->home_info.block_z - 1, name, ANIMAL_NAME_LEN,
+                              PC_TOWN_MAP_RESIDENT);
+    }
+
+    for (i = 0; i < FG_BLOCK_TOTAL_NUM; i++) {
+        static const int kinds[] = { mRF_BLOCKKIND_SHOP,   mRF_BLOCKKIND_POLICE, mRF_BLOCKKIND_POSTOFFICE,
+                                     mRF_BLOCKKIND_SHRINE, mRF_BLOCKKIND_STATION, mRF_BLOCKKIND_DUMP,
+                                     mRF_BLOCKKIND_MUSEUM, mRF_BLOCKKIND_TAILORS, mRF_BLOCKKIND_DOCK };
+        int bx = i % FG_BLOCK_X_NUM;
+        int bz = i / FG_BLOCK_X_NUM;
+        int kind;
+
+        if (out->label_kind[bz][bx][0] != 0 || g_block_kind_p == NULL) {
+            continue;
+        }
+        kind = g_block_kind_p[BLOCKXZ_2_BLOCKIDX(bx + 1, bz + 1)];
+        for (j = 0; j < (int)(sizeof(kinds) / sizeof(kinds[0])); j++) {
+            if (kind & kinds[j]) {
+                mMP_Label_c* label = mMP_label_data[mMP_LABEL_SHOP + j];
+                int w;
+
+                for (w = 0; w < mMP_LABEL_WORD_NUM; w++) {
+                    if (label->words[w] != NULL && label->words[w]->str != NULL) {
+                        pc_town_map_add_label(out, bx, bz, label->words[w]->str, label->words[w]->str_len,
+                                              PC_TOWN_MAP_BUILDING);
+                    }
+                }
+                break;
+            }
+        }
+    }
+}
+
+void pc_town_map_read(pc_town_map_state* out, int dump_title_demo) {
+    int max_no_table[FG_BLOCK_TOTAL_NUM];
+    lbRTC_time_c* rtc;
+    int i;
+
+    memset(out, 0, sizeof(*out));
+    out->player_acre_x = -1;
+    out->player_acre_z = -1;
+    if (gamePT == NULL || gamePT->exec != play_main || g_block_type_p == NULL || Now_Private == NULL ||
+        !Common_Get(player_actor_exists)) {
+        return;
+    }
+    if (!dump_title_demo && (mEv_IsTitleDemo() || !pc_town_map_scene_shows_town(Save_Get(scene_no)))) {
+        return;
+    }
+
+    mMP_make_max_no_table(max_no_table, FG_BLOCK_TOTAL_NUM);
+    for (i = 0; i < FG_BLOCK_TOTAL_NUM; i++) {
+        out->acre_tex[i / FG_BLOCK_X_NUM][i % FG_BLOCK_X_NUM] = l_map_texture[max_no_table[i]];
+        out->acre_pal[i / FG_BLOCK_X_NUM][i % FG_BLOCK_X_NUM] = l_kan_tizu_pal[l_map_pal[max_no_table[i]]];
+    }
+
+    /* As mMP_set_init_data: indoors the acre is the one of the door the player came in by. */
+    if (!mFI_CheckInIsland()) {
+        PLAYER_ACTOR* player = get_player_actor_withoutCheck((GAME_PLAY*)gamePT);
+        int bx = -1;
+        int bz = -1;
+
+        if (Common_Get(field_type) != mFI_FIELDTYPE2_FG && Common_Get(door_data.next_scene_id) != 0) {
+            xyz_t pos;
+
+            xyz_t_move_s_xyz(&pos, Common_GetPointer(structure_exit_door_data.exit_position));
+            mFI_Wpos2BlockNum(&bx, &bz, pos);
+        } else if (Common_Get(field_type) == mFI_FIELDTYPE2_FG && player != NULL) {
+            mFI_Wpos2BlockNum(&bx, &bz, player->actor_class.world.position);
+        }
+        if (bx >= 1 && bx <= FG_BLOCK_X_NUM && bz >= 1 && bz <= FG_BLOCK_Z_NUM) {
+            out->player_acre_x = bx - 1;
+            out->player_acre_z = bz - 1;
+        }
+    }
+
+    pc_town_map_read_labels(out);
+    memcpy(out->town, Save_Get(land_info.name), sizeof(out->town));
+    memcpy(out->player, Now_Private->player_ID.player_name, sizeof(out->player));
+    rtc = Common_GetPointer(time.rtc_time);
+    out->year = rtc->year;
+    out->month = rtc->month;
+    out->day = rtc->day;
+    out->weekday = rtc->weekday;
+    out->hour = rtc->hour;
+    out->minute = rtc->min;
+    out->bells = Now_Private->inventory.wallet;
+    out->valid = TRUE;
+}
+
+void pc_town_map_get_art(pc_town_map_art* out) {
+    out->font = FONT_nes_tex_font1;
+    out->frame = kan_win_w3_tex;
+    out->cursor = kan_win_cursor_tex;
+    for (int i = 0; i < 5; i++) {
+        out->numbers[i] = kan_win_evw_anime_1_tex_table[i];
+    }
+    for (int i = 0; i < 6; i++) {
+        out->letters[i] = kan_win_evw_anime_2_tex_table[i];
+    }
+}
+
+int pc_town_map_char_width(unsigned char c) {
+    return mFont_GetCodeWidth(c, TRUE);
+}

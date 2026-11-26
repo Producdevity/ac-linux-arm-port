@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Animal Crossing.sh</path>
+    <name>Animal Crossing</name>
+    <image>./animalcrossing/cover.jpg</image>
+    <desc>Move into a village of animals, pay off your house, fill the museum and live through the seasons in real time. A native port built from Nookery and the ac-decomp decompilation; it needs your own copy of the game.</desc>
+    <releasedate>20020914T000000</releasedate>
+    <developer>Nintendo EAD</developer>
+    <publisher>Nintendo</publisher>
+    <genre>Simulation</genre>
+  </game>
+</gameList>

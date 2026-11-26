@@ -1,0 +1,4 @@
+# Applied inside extern/aurora before the Nookery series. starlet/<file> is Starlet's
+# integrations/aurora/<file>: the AURORA_RENDERER=starlet path and the overlay hook for
+# encounter/aurora 5794daa.
+starlet/aurora-hooks-upstream.patch

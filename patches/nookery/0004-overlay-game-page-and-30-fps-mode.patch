@@ -1,0 +1,65 @@
+Reason: under Starlet the overlay menu gets a Game page (src/overlay_settings.cpp) with a 30 FPS
+mode, which presents every second tick while the game keeps running at full speed.
+
+diff --git a/pc/src/aurora_main.cpp b/pc/src/aurora_main.cpp
+index 1bd538bf..5aa0ddd5 100644
+--- a/pc/src/aurora_main.cpp
++++ b/pc/src/aurora_main.cpp
+@@ -21,6 +21,7 @@
+ #include "acgc/data.hpp"
+ #include "acgc/disc.hpp"
+ #include "acgc/legacy_input.hpp"
++#include "acgc/overlay_settings.hpp"
+ #include "acgc/settings.hpp"
+ #include "acgc/texture_replacements.hpp"
+ #include "acgc/ui/prelaunch.hpp"
+@@ -85,6 +86,8 @@ unsigned int pc_image_base = 0;
+ unsigned int pc_image_end = 0;
+ 
+ static bool s_frame_started = false;
++// Two ticks per presented frame: the first is skipped, the second drawn.
++static bool s_skip_this_tick = false;
+ static bool s_speedhack_hotkey = false;
+ 
+ static void pc_speedhack_toggle() {
+@@ -94,6 +97,10 @@ static void pc_speedhack_toggle() {
+     }
+ }
+ 
++#ifdef ACGC_STARLET
++void aurora_starlet_skip_frame(void);
++#endif
++
+ bool ac_aurora_begin_frame() {
+     ZoneScoped;
+ 
+@@ -136,8 +143,19 @@ bool ac_aurora_begin_frame() {
+ 
+     acgc::controller_ports::update();
+     acgc::update_settings();
++    acgc::apply_overlay_settings();
+     update_render_size();
+     s_frame_started = aurora_begin_frame();
++#ifdef ACGC_STARLET
++    if (s_frame_started && acgc::half_rate_presentation()) {
++        s_skip_this_tick = !s_skip_this_tick;
++        if (s_skip_this_tick) {
++            aurora_starlet_skip_frame();
++        }
++    } else {
++        s_skip_this_tick = false;
++    }
++#endif
+     acgc::input::game_pointer().set_running(s_frame_started && aurora_get_timescale() != 0.0f);
+     return s_frame_started;
+ }
+@@ -607,6 +625,9 @@ int main(int argc, char* argv[]) {
+     // Starlet draws without RmlUi, so the host menu and the launcher are unavailable under it.
+     const char* renderer = std::getenv("AURORA_RENDERER");
+     const bool starletRenderer = renderer != nullptr && std::strcmp(renderer, "starlet") == 0;
++    if (starletRenderer) {
++        acgc::register_overlay_settings();
++    }
+     const bool hostMenu = acgc::ui::initialize();
+     if (!hostMenu && !starletRenderer) {
+         UiLog.error("Could not initialize the Aurora host menu");
