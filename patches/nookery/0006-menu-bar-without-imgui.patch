@@ -1,0 +1,16 @@
+Reason: with AURORA_RENDERER=starlet Aurora creates no ImGui context, and the menu bar asked
+ImGui for its viewport.
+
+diff --git a/extern/borealis/src/ui/menu_bar.cpp b/extern/borealis/src/ui/menu_bar.cpp
+index 5c142fd..b927e3e 100644
+--- a/extern/borealis/src/ui/menu_bar.cpp
++++ b/extern/borealis/src/ui/menu_bar.cpp
+@@ -84,7 +84,7 @@ void MenuBar::update_safe_area() noexcept {
+     }
+ 
+     // Avoid ImGui menu bar if shown
+-    if (const auto* viewport = ImGui::GetMainViewport();
++    if (const auto* viewport = ImGui::GetCurrentContext() != nullptr ? ImGui::GetMainViewport() : nullptr;
+         viewport != nullptr && mTopMargin != viewport->WorkPos.y)
+     {
+         mTopMargin = viewport->WorkPos.y;
