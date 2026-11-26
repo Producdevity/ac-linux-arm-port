@@ -71,10 +71,12 @@ build.
 
 ### Profile-guided optimization
 
-Release builds use a profile from a training run on a device:
+Release builds use a profile from a training run on a device. The profile flags apply to the game,
+Aurora, borealis, Starlet and the overlay, not to the fetched dependencies, so all modes share
+`build/aarch64` and switching rebuilds only the game side. Build and package the instrumented game:
 
 ```sh
-BUILD_DIR=build/aarch64-pgo-gen PROFILE_TRAINING=1 DIST_DIR=dist/pgo-gen tools/build-docker.sh --pgo-generate
+PROFILE_TRAINING=1 DIST_DIR=dist/pgo-gen tools/build-docker.sh --pgo-generate
 ```
 
 Install that package, launch it with `ACGC_PROFILE_SECONDS=N` and `LLVM_PROFILE_FILE=FILE.profraw`
@@ -83,7 +85,7 @@ Merge the `.profraw` files in the build image with
 `/usr/lib/llvm-19/bin/llvm-profdata merge -o FILE.profdata ...`, then build the release:
 
 ```sh
-BUILD_DIR=build/aarch64-pgo tools/build-docker.sh --pgo-use FILE.profdata
+tools/build-docker.sh --pgo-use FILE.profdata
 ```
 
 The profile stays out of the repository. The package's `VERSION` says whether a build used one.
