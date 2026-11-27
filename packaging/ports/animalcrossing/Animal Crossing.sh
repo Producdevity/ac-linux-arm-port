@@ -73,6 +73,7 @@ export SDL_VIDEODRIVER=sdl2
 [ "$CFW_NAME" = ROCKNIX ] && export SDL3SHIM_SDL2_VIDEODRIVER=wayland
 export AURORA_RENDERER=starlet
 export STARLET_OVERLAY_NAME="Animal Crossing"
+export STARLET_OVERLAY_AUTHOR="Producdevity"
 
 $ESUDO chmod +x "$GAMEDIR/animalcrossing.${DEVICE_ARCH}"
 $GPTOKEYB "animalcrossing.${DEVICE_ARCH}" &
