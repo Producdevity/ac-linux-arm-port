@@ -4,11 +4,13 @@
 target_sources(acgc PRIVATE
     ${ACGC_PORT_DIR}/controller_defaults.cpp
     ${ACGC_PORT_DIR}/overlay_settings.cpp
+    ${ACGC_PORT_DIR}/runtime_log.cpp
     ${ACGC_PORT_DIR}/second_screen.cpp
 )
 set_source_files_properties(
     ${ACGC_PORT_DIR}/controller_defaults.cpp
     ${ACGC_PORT_DIR}/overlay_settings.cpp
+    ${ACGC_PORT_DIR}/runtime_log.cpp
     ${ACGC_PORT_DIR}/second_screen.cpp
     PROPERTIES COMPILE_OPTIONS "${PC_CXX_WARN_FLAGS}"
 )

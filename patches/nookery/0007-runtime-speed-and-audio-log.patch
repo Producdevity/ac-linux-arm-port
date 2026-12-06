@@ -1,0 +1,64 @@
+Reason: log.txt reports the audio driver and the requested and obtained output format at
+startup, and every 10 s the tick rate, dt, game speed and audio rates (src/runtime_log.cpp), so a
+tester's log shows speed and audio-rate faults without device access.
+
+diff --git a/pc/src/pc_audio.c b/pc/src/pc_audio.c
+index e36eb73..cfd46cf 100644
+--- a/pc/src/pc_audio.c
++++ b/pc/src/pc_audio.c
+@@ -4,6 +4,7 @@
+ #include "dolphin/ai.h"
+ #include "jaudio_NES/audiothread.h"
+ #include "pc_tracy.h"
++#include "acgc/runtime_log.h"
+ 
+ #include <stdio.h>
+ 
+@@ -38,6 +39,7 @@ static void SDLCALL pc_audio_callback(void* userdata, SDL_AudioStream* stream,
+             break;
+         }
+         additional_amount -= (int)produced;
++        acgc_runtime_log_audio_bytes(produced);
+     }
+ 
+     TracyCFrameMarkEnd("Audio callback");
+@@ -66,6 +68,7 @@ void AIInit(u8* stack)
+     if (audio_stream == NULL) {
+         fprintf(stderr, "[audio] Could not open output: %s\n", SDL_GetError());
+     } else {
++        acgc_runtime_log_audio_open(audio_stream, &spec);
+         SDL_SetAudioStreamGain(audio_stream, (float)master_volume / 100.0f);
+     }
+ }
+diff --git a/src/graph.c b/src/graph.c
+index bc51372..c38b32f 100644
+--- a/src/graph.c
++++ b/src/graph.c
+@@ -29,6 +29,7 @@
+ #ifdef TARGET_PC
+ #include "pc_diag.h"
+ #include "pc_platform.h"
++#include "acgc/runtime_log.h"
+ extern int g_pc_running;
+ #endif
+ 
+@@ -308,6 +309,9 @@ static void graph_audio_gameframe(GRAPH* this, GAME* game) {
+     if (ticks <= 0) {
+         return;
+     }
++#ifdef TARGET_PC
++    acgc_runtime_log_audio_frames(ticks);
++#endif
+ 
+     TracyCZoneN(audio_game_frame_zone, "Audio game frame", 1);
+     GRAPH_SET_DOING_POINT(this, AUDIO);
+@@ -453,6 +457,9 @@ extern void graph_proc(void* arg) {
+             graph->dt_num_60fps_frames = dt_num_60fps_frames;
+             graph->dt_total_60fps_frames += dt_num_60fps_frames;
+             time = current_time;
++#ifdef TARGET_PC
++            acgc_runtime_log_tick(dt_num_60fps_frames);
++#endif
+ 
+             PC_DIAG(10, "graph_proc: loop top, game=%p, dt=%f\n", (void*)game, delta_time);
+             if (!dvderr_draw()) {
