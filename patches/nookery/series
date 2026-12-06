@@ -5,3 +5,4 @@
 0005-second-screen-town-map.patch
 0006-menu-bar-without-imgui.patch
 0007-runtime-speed-and-audio-log.patch
+0008-lock-game-ticks-at-60.patch

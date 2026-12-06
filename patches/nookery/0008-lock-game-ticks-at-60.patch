@@ -1,0 +1,36 @@
+Reason: game code is written for 60 ticks per second and Nookery converts it to elapsed time
+piece by piece; unconverted code runs at the wrong speed at any other tick rate (upstream
+issues 83, 101, 106, 122). The limiter therefore always paces at 60 and ignores the Frame Limit
+setting and --framelimit; the overlay's 30 FPS mode lowers only the draw rate.
+
+diff --git a/pc/src/aurora_main.cpp b/pc/src/aurora_main.cpp
+index aaac5cd..4179278 100644
+--- a/pc/src/aurora_main.cpp
++++ b/pc/src/aurora_main.cpp
+@@ -236,9 +236,9 @@ int parse_rain_intensity(const char* text) {
+ void apply_frame_limit() {
+     using clock = std::chrono::steady_clock;
+     static clock::time_point next_frame{};
+-    constexpr int kNesFrameRate = 60;
++    constexpr int kGameTickRate = 60;
+ 
+-    const int limit = g_pc_nes_active ? kNesFrameRate : g_pc_frame_limit_override;
++    const int limit = kGameTickRate;
+     if (limit <= 0) {
+         next_frame = {};
+         return;
+@@ -574,10 +574,11 @@ int main(int argc, char* argv[]) {
+         g_pc_frame_limit_override = settings.video.maxFrameRate.get();
+     }
+ 
+-    if (g_pc_frame_limit_override >= 0) {
+-        VideoLog.info("Software frame limit: {}{}", g_pc_frame_limit_override,
+-                      g_pc_frame_limit_override == 0 ? " (uncapped)" : " FPS");
++    if (g_pc_frame_limit_override != 60) {
++        VideoLog.info("Frame limit {} ignored: the game always ticks at 60 per second", g_pc_frame_limit_override);
+     }
++    g_pc_frame_limit_override = 60;
++    VideoLog.info("Software frame limit: 60 FPS");
+     if (g_pc_time_override >= 0) {
+         ClockLog.info("Override: hour={} minute={} second={}", g_pc_time_override,
+                       g_pc_min_override, g_pc_sec_override);
