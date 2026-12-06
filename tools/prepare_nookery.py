@@ -139,14 +139,17 @@ def prepare(source, starlet, output, lock_path):
         shutil.rmtree(stage / ".git")
         if output.exists():
             # Unchanged files keep their timestamps, so a new patch rebuilds only what it touches.
+            # Changed files get the current time: the export keeps upstream's older timestamps,
+            # which would hide a removed patch from the build.
             for path in stage.rglob("*"):
                 previous = output / path.relative_to(stage)
-                if (path.is_symlink() or previous.is_symlink() or
-                        not path.is_file() or not previous.is_file()):
+                if path.is_symlink() or previous.is_symlink() or not path.is_file():
                     continue
-                if (path.stat().st_mode == previous.stat().st_mode and
+                if (previous.is_file() and path.stat().st_mode == previous.stat().st_mode and
                         filecmp.cmp(path, previous, shallow=False)):
                     os.utime(path, ns=(path.stat().st_atime_ns, previous.stat().st_mtime_ns))
+                else:
+                    os.utime(path)
         (stage / MARKER).write_text(json.dumps(
             {"inputs": identity, "tree_sha256": tree_digest(stage)}, indent=2) + "\n")
         backup = output.with_name(output.name + ".previous")
