@@ -1,6 +1,6 @@
 #include "acgc/runtime_log.h"
 
-#include "acgc/overlay_settings.hpp"
+#include "acgc/frame_pacing.h"
 #include "borealis/log.hpp"
 #include "extern/aurora/lib/window.hpp"
 
@@ -23,7 +23,6 @@ uint64_t s_window_audio_bytes = 0;
 int s_ticks = 0;
 int s_audio_frames = 0;
 double s_dt_sum = 0.0;
-double s_dt_max = 0.0;
 
 void log_video() {
     SDL_Window* window = aurora::window::get_sdl_window();
@@ -78,9 +77,6 @@ extern "C" void acgc_runtime_log_tick(double dt_frames) {
     }
     s_ticks++;
     s_dt_sum += dt_frames;
-    if (dt_frames > s_dt_max) {
-        s_dt_max = dt_frames;
-    }
     const Uint64 elapsed = now - s_window_start;
     if (elapsed < kInterval) {
         return;
@@ -89,15 +85,15 @@ extern "C" void acgc_runtime_log_tick(double dt_frames) {
     const uint64_t audio_bytes = s_audio_bytes.load(std::memory_order_relaxed);
     // pc_audio writes 16-bit stereo: 4 bytes per sample frame.
     const double output_rate = (double)(audio_bytes - s_window_audio_bytes) / 4.0 / seconds;
-    RuntimeLog.info("{:.1f} ticks/s, dt mean {:.2f} max {:.2f} frames, game speed {:.2f}x, "
-                    "audio {:.1f} frames/s, output {:.0f} Hz{}",
-                    s_ticks / seconds, s_dt_sum / s_ticks, s_dt_max, s_dt_sum / (60.0 * seconds),
-                    s_audio_frames / seconds, output_rate,
-                    acgc::half_rate_presentation() ? ", 30 FPS mode" : "");
+    const auto pacing = acgc::pacing::take_log_window();
+    RuntimeLog.info("{:.1f} ticks/s, game speed {:.2f}x, {:.1f} frames/s drawn, frame rate {}, logic {:.1f} ms, "
+                    "draw {:.1f} ms (decode {:.1f}), longest tick {:.1f} ms, audio {:.1f} frames/s, output {:.0f} Hz",
+                    s_ticks / seconds, s_dt_sum / (60.0 * seconds), pacing.presented / seconds, pacing.mode,
+                    pacing.logic_ms, pacing.draw_ms, pacing.decode_ms, pacing.max_tick_ms, s_audio_frames / seconds,
+                    output_rate);
     s_window_start = now;
     s_window_audio_bytes = audio_bytes;
     s_ticks = 0;
     s_audio_frames = 0;
     s_dt_sum = 0.0;
-    s_dt_max = 0.0;
 }

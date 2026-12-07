@@ -28,7 +28,7 @@ int aurora_starlet_overlay_option(const aurora_starlet_option* option);
 namespace acgc {
 namespace {
 
-std::atomic<int> s_frameRate{ 0 };
+std::atomic<int> s_frameRate{ kFrameRateAuto };
 // -1 when the menu has no change to hand over.
 std::atomic<int> s_fastText{ -1 };
 std::atomic<int> s_instantText{ -1 };
@@ -57,10 +57,12 @@ void add(int type, const char* key, const char* label, const char* help, int def
 void register_overlay_settings()
 {
 #ifdef ACGC_STARLET
-    static const char* const frameRates[] = { "60", "30" };
+    static const char* const frameRates[] = { "Auto", "60", "30" };
     const auto& enhancements = settings().enhancements;
-    add(kChoice, "frame_rate", "Frame rate", "30 draws every second tick; the game still runs at full speed.", 0,
-        &s_frameRate, frameRates, 2);
+    // A new key: the old frame_rate stored 1 for 30, which is 60 here.
+    add(kChoice, "frame_rate_mode", "Frame rate",
+        "Auto draws 30 when 60 does not fit. The game always runs at full speed.",
+        kFrameRateAuto, &s_frameRate, frameRates, 3);
     add(kToggle, "fast_text", "Always fast text", "Show all dialogue at fast speed, as if B were pressed.",
         enhancements.fastText.get() ? 1 : 0, &s_fastText);
     add(kToggle, "instant_text", "Hold L for instant text", "Holding L shows the rest of the current page at once.",
@@ -83,9 +85,9 @@ void apply_overlay_settings()
     }
 }
 
-bool half_rate_presentation()
+int frame_rate_setting()
 {
-    return s_frameRate.load(std::memory_order_relaxed) == 1;
+    return s_frameRate.load(std::memory_order_relaxed);
 }
 
 } // namespace acgc

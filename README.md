@@ -17,8 +17,9 @@ On top of Nookery, the port adds:
 
 - Starlet rendering: Nookery's renderer, Aurora's WebGPU path, has no surface on these handhelds.
 - The [sbc-port-overlay](https://github.com/Producdevity/sbc-port-overlay) menu (Menu button) with
-  performance readouts and a Game page: a 30 FPS mode that presents every second tick while the
-  game keeps its speed, always-fast text and Hold L for instant text.
+  performance readouts and a Game page: frame rate Auto, 60 or 30 (the game logic always runs at
+  60 Hz; Auto draws 30 frames per second when 60 does not fit), always-fast text and Hold L for
+  instant text.
 - Hold L for instant text, based on the turbo text of Dia's
   [ACGC-PC-Port](https://github.com/Dia2809/ACGC-PC-Port).
 - Handheld controller defaults: face buttons by their Nintendo labels, and L on both the left

@@ -7,7 +7,8 @@ namespace acgc {
 void register_overlay_settings();
 // Main thread, once per frame: applies values the menu changed.
 void apply_overlay_settings();
-// Whether the menu asks for two game ticks per presented frame.
-bool half_rate_presentation();
+enum FrameRateSetting { kFrameRateAuto = 0, kFrameRate60 = 1, kFrameRate30 = 2 };
+// Any thread: the menu's Frame rate choice.
+int frame_rate_setting();
 
 } // namespace acgc

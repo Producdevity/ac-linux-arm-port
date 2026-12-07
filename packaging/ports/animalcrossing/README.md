@@ -27,7 +27,7 @@ your town. The first run of a new build compiles shaders again, so the first min
 ## Overlay
 
 Press Menu (Guide) to open the overlay: frame rate, CPU and GPU load and memory, and a Game page
-with a 30 FPS mode, always-fast text and Hold L for instant text. Its settings are saved in
+with the frame rate (Auto, 60 or 30), always-fast text and Hold L for instant text. Its settings are saved in
 `animalcrossing/conf/overlay.ini`.
 
 ## Controls

@@ -1,0 +1,190 @@
+Reason: each tick runs one 60 Hz frame of logic, so a slow device slows the game like the
+console; in 30 mode every second tick skips its draw (src/frame_pacing.cpp).
+
+diff --git a/pc/src/aurora_main.cpp b/pc/src/aurora_main.cpp
+index badac47..4fab861 100644
+--- a/pc/src/aurora_main.cpp
++++ b/pc/src/aurora_main.cpp
+@@ -20,6 +20,7 @@
+ #include "acgc/input_profiles.hpp"
+ #include "acgc/data.hpp"
+ #include "acgc/disc.hpp"
++#include "acgc/frame_pacing.h"
+ #include "acgc/legacy_input.hpp"
+ #include "acgc/overlay_settings.hpp"
+ #include "acgc/second_screen.hpp"
+@@ -67,6 +68,7 @@ int boot_main(int argc, const char** argv);
+ void pc_audio_shutdown();
+ void pc_audio_mq_shutdown();
+ void pc_emu64_tlut_frame_drained();
++void VIWaitForRetrace();
+ extern int g_pc_nes_active;
+ int g_pc_running = 1;
+ int g_pc_verbose = 0;
+@@ -96,18 +98,8 @@ static void pc_speedhack_toggle() {
+     }
+ }
+ 
+-bool ac_aurora_begin_frame() {
+-    ZoneScoped;
+-
+-    g_pc_widescreen_stretch = 0;
+-    pc_emu64_frame_cmds = 0;
+-    pc_emu64_frame_noop_cmds = 0;
+-    pc_emu64_frame_tri_cmds = 0;
+-    pc_emu64_frame_vtx_cmds = 0;
+-    pc_emu64_frame_dl_cmds = 0;
+-    pc_emu64_frame_cull_visible = 0;
+-    pc_emu64_frame_cull_rejected = 0;
+-
++// Events, input and settings, once per game tick whether or not the tick is drawn.
++static bool ac_aurora_poll() {
+     acgc::input::update_pointer_viewport();
+     const AuroraEvent* event = aurora_update();
+     update_render_size();
+@@ -141,6 +133,24 @@ bool ac_aurora_begin_frame() {
+     acgc::apply_overlay_settings();
+     acgc::second_screen::update();
+     update_render_size();
++    return true;
++}
++
++bool ac_aurora_begin_frame() {
++    ZoneScoped;
++
++    g_pc_widescreen_stretch = 0;
++    pc_emu64_frame_cmds = 0;
++    pc_emu64_frame_noop_cmds = 0;
++    pc_emu64_frame_tri_cmds = 0;
++    pc_emu64_frame_vtx_cmds = 0;
++    pc_emu64_frame_dl_cmds = 0;
++    pc_emu64_frame_cull_visible = 0;
++    pc_emu64_frame_cull_rejected = 0;
++
++    if (!ac_aurora_poll()) {
++        return false;
++    }
+     s_frame_started = aurora_begin_frame();
+     acgc::input::game_pointer().set_running(s_frame_started && aurora_get_timescale() != 0.0f);
+     return s_frame_started;
+@@ -153,9 +163,21 @@ void ac_aurora_end_frame() {
+         aurora_end_frame();
+         pc_emu64_tlut_frame_drained();
+         s_frame_started = false;
+-        apply_frame_limit();
++        acgc_pacing_frame_presented();
+     }
+ }
++
++// A game tick that draws nothing: the window keeps the last presented frame.
++void ac_aurora_skip_frame() {
++    ZoneScoped;
++    if (ac_aurora_poll()) {
++        VIWaitForRetrace();
++    }
++}
++
++void ac_aurora_frame_limit() {
++    apply_frame_limit();
++}
+ }
+ 
+ namespace {
+diff --git a/src/game/m_play.c b/src/game/m_play.c
+index cc859d6..4ba133a 100644
+--- a/src/game/m_play.c
++++ b/src/game/m_play.c
+@@ -40,6 +40,7 @@
+ #include "m_skin_matrix.h"
+ #include "padmgr.h"
+ #ifdef TARGET_PC
++#include "acgc/frame_pacing.h"
+ #include "pc_diag.h"
+ #include "pc_platform.h"
+ #endif
+@@ -662,6 +663,9 @@ static void setupViewMatrix(GAME_PLAY* play, GRAPH* graph1, GRAPH* graph2) {
+ static void copy_efb_to_texture(Gfx** graph, void* buf) {
+     u32 dl;
+ 
++#ifdef TARGET_PC
++    acgc_pacing_request_draw();
++#endif
+     GXBeginDisplayList(gxbuf, sizeof(gxbuf));
+     GXSetTexCopySrc(0, 0, SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2);
+     GXSetTexCopyDst(SCREEN_WIDTH * 2, SCREEN_HEIGHT * 2, GX_TF_RGB565, 0);
+diff --git a/src/graph.c b/src/graph.c
+index c38b32f..556fa3e 100644
+--- a/src/graph.c
++++ b/src/graph.c
+@@ -29,8 +29,10 @@
+ #ifdef TARGET_PC
+ #include "pc_diag.h"
+ #include "pc_platform.h"
++#include "acgc/frame_pacing.h"
+ #include "acgc/runtime_log.h"
+ extern int g_pc_running;
++extern void ac_aurora_skip_frame(void);
+ #endif
+ 
+ GRAPH graph_class;
+@@ -363,6 +365,9 @@ static void graph_main(GRAPH* this, GAME* game) {
+ }
+ #else
+ static void graph_main(GRAPH* this, GAME* game) {
++#ifdef TARGET_PC
++    int pc_draw;
++#endif
+     TracyCZone(graph_main_zone, 1);
+     game->disable_prenmi = FALSE;
+     PC_DIAG(10, "graph_main: enter, frame_counter=%d game=%p exec=%p cleanup=%p doing=%d\n",
+@@ -375,10 +380,19 @@ static void graph_main(GRAPH* this, GAME* game) {
+     game_main(game);
+     PC_DIAG(10, "graph_main: game_main returned, frame_counter=%d\n", this->frame_counter);
+     GRAPH_SET_DOING_POINT(this, GAME_MAIN_FINISHED);
++#ifdef TARGET_PC
++    pc_draw = acgc_pacing_draw_this_tick();
++#endif
+     if (ResetStatus < IRQ_RESET_DELAY) {
+         if (skip_frame < GETREG(SREG, 3)) {
+             skip_frame++;
+             this->frame_counter++;
++#ifdef TARGET_PC
++        } else if (game->disable_display == FALSE && !pc_draw) {
++            /* Like the SREG 3 skip, but input and retrace still advance once per tick. */
++            ac_aurora_skip_frame();
++            this->frame_counter++;
++#endif
+         } else if (game->disable_display == FALSE) {
+             int pc_draw_err;
+             skip_frame = 0;
+@@ -430,6 +444,9 @@ extern void graph_proc(void* arg) {
+         game_ct(game, dlftbl->init, __graph);
+         emu64_refresh();
+         GRAPH_SET_DOING_POINT(__graph, GAME_CT_FINISHED);
++#ifdef TARGET_PC
++        acgc_pacing_game_start();
++#endif
+ 
+         while (game_is_doing(game)
+ #ifdef TARGET_PC
+@@ -447,6 +464,10 @@ extern void graph_proc(void* arg) {
+             }
+ 
+ #ifdef TARGET_PC
++            /* Every tick is one 60 Hz frame: a late tick slows the game down as on the console. */
++            dt_num_60fps_frames = 1.0;
++            delta_time = FRAMES_TO_SECONDS(1.0);
++            acgc_pacing_tick_begin();
+             if (g_pc_speedhack_enabled) {
+                 dt_num_60fps_frames *= PC_SPEEDHACK_MULTIPLIER;
+                 delta_time *= PC_SPEEDHACK_MULTIPLIER;
+@@ -465,6 +486,9 @@ extern void graph_proc(void* arg) {
+             if (!dvderr_draw()) {
+                 graph_main(__graph, game);
+             }
++#ifdef TARGET_PC
++            acgc_pacing_tick_end();
++#endif
+             TracyCFrameMark;
+         }
+ 

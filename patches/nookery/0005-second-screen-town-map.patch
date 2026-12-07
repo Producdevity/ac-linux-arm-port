@@ -3,7 +3,7 @@ to select an acre (src/second_screen.cpp). The map menu's tables are static in m
 reader (src/game/pc_town_map_read.c_inc) is included there.
 
 diff --git a/pc/src/aurora_main.cpp b/pc/src/aurora_main.cpp
-index 5aa0ddd5..aaac5cdf 100644
+index 521359e..be3db19 100644
 --- a/pc/src/aurora_main.cpp
 +++ b/pc/src/aurora_main.cpp
 @@ -22,6 +22,7 @@
@@ -14,16 +14,16 @@ index 5aa0ddd5..aaac5cdf 100644
  #include "acgc/settings.hpp"
  #include "acgc/texture_replacements.hpp"
  #include "acgc/ui/prelaunch.hpp"
-@@ -144,6 +145,7 @@ bool ac_aurora_begin_frame() {
+@@ -138,6 +139,7 @@ bool ac_aurora_begin_frame() {
      acgc::controller_ports::update();
      acgc::update_settings();
      acgc::apply_overlay_settings();
 +    acgc::second_screen::update();
      update_render_size();
      s_frame_started = aurora_begin_frame();
- #ifdef ACGC_STARLET
+     acgc::input::game_pointer().set_running(s_frame_started && aurora_get_timescale() != 0.0f);
 diff --git a/src/game/m_map_ovl.c b/src/game/m_map_ovl.c
-index 4f65ca5c..63d370c0 100644
+index 4f65ca5..63d370c 100644
 --- a/src/game/m_map_ovl.c
 +++ b/src/game/m_map_ovl.c
 @@ -1433,3 +1433,7 @@ extern void mMP_map_ovl_destruct(Submenu* submenu) {
