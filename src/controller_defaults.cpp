@@ -2,8 +2,6 @@
 
 #include "acgc/input_profiles.hpp"
 
-#include <cstdlib>
-#include <cstring>
 #include <vector>
 
 namespace acgc::input {
@@ -29,13 +27,9 @@ void register_handheld_controller_defaults() {
         aurora::pad::set_default_controller_bindings(std::move(left));
     }
 
-    // PortMaster's SDL mappings are positional and these handhelds print the Nintendo layout, so the
-    // button labelled A reports SDL EAST. muOS' label-based "retro" mode reports it as SOUTH; the
-    // launcher sets NOOKERY_FACE_BUTTONS=positional there. Saved profiles keep their own bindings.
-    const char* layout = std::getenv("NOOKERY_FACE_BUTTONS");
-    if (layout != nullptr && std::strcmp(layout, "positional") == 0) {
-        return;
-    }
+    // SDL's buttons are positional (the overlay makes label-based firmware mappings positional) and
+    // these handhelds print the Nintendo layout, so the button labelled A reports SDL EAST. Saved
+    // profiles keep their own bindings.
     const auto& c = aurora::pad::controls();
     const struct { aurora::binding::ControlId control; SDL_GamepadButton button; } face[]{
         { c.a, SDL_GAMEPAD_BUTTON_EAST },

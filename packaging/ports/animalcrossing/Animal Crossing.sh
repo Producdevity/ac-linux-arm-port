@@ -57,15 +57,6 @@ if [ "$CFW_NAME" = AmberELEC ] && grep ',GO-Super Gamepad,' <<< "$sdl_controller
   [ -n "$pm_pad" ] && sdl_controllerconfig="$sdl_controllerconfig"$'\n'"$pm_pad"
 fi
 export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
-# The game maps face buttons by their Nintendo labels. muOS' retro layout already reports the
-# button labelled A as SDL "a", so keep SDL positions there.
-muos_map=/opt/muos/device/config/input/sdlmap
-if [ -z "${NOOKERY_FACE_BUTTONS:-}" ] && [ -r "$muos_map/modern/a" ] && [ -r "$muos_map/retro/a" ]; then
-  muos_retro_a=$(cat "$muos_map/retro/a")
-  if [ "$muos_retro_a" != "$(cat "$muos_map/modern/a")" ] && [[ "$sdl_controllerconfig" == *"a:b${muos_retro_a},"* ]]; then
-    export NOOKERY_FACE_BUTTONS=positional
-  fi
-fi
 
 export LD_LIBRARY_PATH="$GAMEDIR/libs.${DEVICE_ARCH}:$LD_LIBRARY_PATH"
 # The bundled SDL3 passes video, audio and input to the firmware's SDL2 through its "sdl2" driver.
