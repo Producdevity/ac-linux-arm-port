@@ -7,6 +7,8 @@ A native Linux AArch64 port of Animal Crossing for the GameCube, for handhelds t
 [Starlet](https://github.com/Producdevity/starlet), a GameCube and Wii compatibility layer, through
 OpenGL ES 3.1. This project is not affiliated with Nintendo.
 
+<p align="center"><img src="docs/screenshot.jpg" alt="Animal Crossing running on a handheld" width="480"></p>
+
 No game data is distributed. You need your own copy of Animal Crossing (USA, game ID GAFE01,
 revision 0) as an ISO, GCM, RVZ or CISO image. The PortMaster package and its player notes are in
 [packaging/ports/animalcrossing](packaging/ports/animalcrossing/README.md).
