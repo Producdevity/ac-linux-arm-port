@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(AnimalCrossingLinuxArm VERSION 0.1.5 LANGUAGES C CXX)
+project(AnimalCrossingLinuxArm VERSION 0.1.6 LANGUAGES C CXX)
 find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
 
 # The generated, patched Nookery tree. NOOKERY_SOURCE_DIR overrides it with a
