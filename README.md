@@ -17,7 +17,7 @@ revision 0) as an ISO, GCM, RVZ or CISO image. The PortMaster package and its pl
 
 On top of Nookery, the port adds:
 
-- Starlet rendering: Nookery's renderer, Aurora's WebGPU path, has no surface on these handhelds.
+- Rendering through Starlet, because Nookery's WebGPU renderer doesn't run on these handhelds.
 - The [sbc-port-overlay](https://github.com/Producdevity/sbc-port-overlay) menu (Menu button) with
   performance readouts and a Game page: frame rate Auto, 60 or 30 (the game logic always runs at
   60 Hz; Auto draws 30 frames per second when 60 does not fit), always-fast text and Hold L for
