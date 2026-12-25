@@ -91,7 +91,9 @@ Merge the `.profraw` files in the build image with
 tools/build-docker.sh --pgo-use FILE.profdata
 ```
 
-The profile stays out of the repository. The package's `VERSION` says whether a build used one.
+The build warns about each file with functions that changed since the profile (`profile data may be out
+of date`); those functions are compiled without it. The profile stays out of the repository. The
+package's `VERSION` says whether a build used one.
 
 ## Package
 

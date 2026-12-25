@@ -73,5 +73,5 @@ elseif(ACGC_PROFILE_USE)
     message(FATAL_ERROR "ACGC_PROFILE_USE does not exist: ${ACGC_PROFILE_USE}")
   endif()
   acgc_profile_options("${NOOKERY_TREE}" -fprofile-instr-use=${ACGC_PROFILE_USE}
-                       -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date -Wno-backend-plugin)
+                       -Wno-profile-instr-unprofiled -Wno-backend-plugin)
 endif()
