@@ -1,12 +1,12 @@
 # Third-party notices
 
-The PortMaster package ships every licence named here in `animalcrossing/licenses/`.
+The PortMaster package ships every license named here in `animalcrossing/licenses/`.
 
 ## Nookery and ac-decomp
 
 The `third_party/nookery` dependency is Nookery, https://github.com/flyngmt/Nookery, at the
 revision recorded in `third_party/nookery.lock.json` and the submodule. The port's changes to it
-are the patches in `patches/nookery`, applied to a generated copy at build time. Its licence,
+are the patches in `patches/nookery`, applied to a generated copy at build time. Its license,
 retained in `third_party/nookery/LICENSE` and shipped as `licenses/LICENSE.nookery.txt`, covers
 three parts:
 
@@ -16,7 +16,7 @@ three parts:
   Copyright (c) 2026 FlyingMeta;
 - FixNES (`pc/lib/fixnes`), MIT License, Copyright (c) 2017 FIX94.
 
-Game data is user supplied and is not covered by these licences.
+Game data comes from the player's disc and is not covered by these licenses.
 
 ## Aurora and borealis
 
@@ -34,7 +34,7 @@ licensed under the GNU General Public License, version 3, and shipped as
 
 ## sbc-port-overlay
 
-The overlay menu is https://github.com/Producdevity/sbc-port-overlay in
+The settings menu and performance overlay is https://github.com/Producdevity/sbc-port-overlay in
 `third_party/sbc-port-overlay`, MIT License, Copyright (c) 2026 Producdevity, shipped as
 `licenses/LICENSE.sbc-port-overlay.txt`. It includes the Spleen font
 (https://github.com/fcambus/spleen), BSD 2-Clause License, shipped as `licenses/LICENSE.spleen.txt`.
@@ -52,7 +52,7 @@ shipped as `licenses/LICENSE.SDL.txt`.
 
 The build fetches these at pinned versions and links them into the game binary:
 
-| Library | Licence | Package file |
+| Library | License | Package file |
 |--|--|--|
 | LLVM libc++ and libc++abi | Apache-2.0 WITH LLVM-exception | `LICENSE.libcxx.txt` |
 | Dawn, with Abseil | BSD 3-Clause; Abseil Apache-2.0 | `LICENSE.dawn.txt`, `LICENSE.abseil.txt` |
