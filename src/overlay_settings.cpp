@@ -32,6 +32,8 @@ std::atomic<int> s_frameRate{ kFrameRateAuto };
 // -1 when the menu has no change to hand over.
 std::atomic<int> s_fastText{ -1 };
 std::atomic<int> s_instantText{ -1 };
+std::atomic<int> s_soloNookingtons{ -1 };
+std::atomic<int> s_noResetti{ -1 };
 
 #ifdef ACGC_STARLET
 constexpr int kToggle = 0;
@@ -67,6 +69,11 @@ void register_overlay_settings()
         enhancements.fastText.get() ? 1 : 0, &s_fastText);
     add(kToggle, "instant_text", "Hold L for instant text", "Holding L shows the rest of the current page at once.",
         enhancements.instantText.get() ? 1 : 0, &s_instantText);
+    add(kToggle, "solo_nookingtons", "Solo Nookington's",
+        "Nookington's can open without a visitor from another town.",
+        enhancements.disableShopVisitorRequirement.get() ? 1 : 0, &s_soloNookingtons);
+    add(kToggle, "no_resetti", "No Resetti", "Mr. Resetti stays away after you quit without saving.",
+        enhancements.disableResetti.get() ? 1 : 0, &s_noResetti);
     if (second_screen::detected()) {
         add(kToggle, "town_map", "Town map", "Show the town map, date and Bells on the second screen.", 1, nullptr,
             nullptr, 0, second_screen::set_enabled);
@@ -82,6 +89,12 @@ void apply_overlay_settings()
     }
     if (const int value = s_instantText.exchange(-1); value >= 0) {
         enhancements.instantText.set(value != 0);
+    }
+    if (const int value = s_soloNookingtons.exchange(-1); value >= 0) {
+        enhancements.disableShopVisitorRequirement.set(value != 0);
+    }
+    if (const int value = s_noResetti.exchange(-1); value >= 0) {
+        enhancements.disableResetti.set(value != 0);
     }
 }
 

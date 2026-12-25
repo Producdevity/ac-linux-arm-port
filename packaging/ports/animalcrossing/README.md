@@ -27,7 +27,8 @@ your town. The first run of a new build compiles shaders again, so the first min
 ## Overlay
 
 Press Menu (Guide) to open the overlay: frame rate, CPU and GPU load and memory, and a Game page
-with the frame rate (Auto, 60 or 30), always-fast text and Hold L for instant text. Its settings are saved in
+with the frame rate (Auto, 60 or 30), always-fast text, Hold L for instant text, Solo Nookington's
+(it can open without a visitor from another town) and No Resetti. Its settings are saved in
 `animalcrossing/conf/overlay.ini`.
 
 ## Controls
