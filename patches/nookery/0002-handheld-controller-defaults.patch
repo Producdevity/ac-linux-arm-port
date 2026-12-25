@@ -1,5 +1,5 @@
-Reason: the left shoulder joins the left trigger on the GameCube L, also for legacy input
-configs, and face buttons follow their Nintendo labels (src/controller_defaults.cpp).
+Reason: L1 joins L2 on the GameCube L, also in legacy input configs, and face buttons follow their
+Nintendo labels (src/controller_defaults.cpp).
 
 diff --git a/pc/src/acgc_input_profiles.cpp b/pc/src/acgc_input_profiles.cpp
 index 300886a1..162b4b78 100644

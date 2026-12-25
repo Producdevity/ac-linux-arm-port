@@ -1,5 +1,5 @@
-Reason: an option (on by default) shows the rest of the current page of dialogue at once while L
-is held. Based on Dia2809/ACGC-PC-Port b470306e.
+Reason: an option, on by default: holding L shows the rest of the page of dialogue at once.
+Based on Dia2809/ACGC-PC-Port b470306e.
 
 diff --git a/pc/include/acgc/settings.hpp b/pc/include/acgc/settings.hpp
 index 299309e3..7fa7627a 100644
@@ -85,17 +85,16 @@ index 77ce5345..01893bd9 100644
  
  #ifdef PC_ENHANCEMENTS
    /* B latches fast text for the rest of the message; L/R or DPAD also speed it up */
-@@ -1128,6 +1131,9 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
+@@ -1128,6 +1131,8 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
         chkButton(BUTTON_DDOWN) || chkButton(BUTTON_DUP) || chkButton(BUTTON_DLEFT) || chkButton(BUTTON_DRIGHT))) {
      msg_p->status_flags |= mMsg_STATUS_FLAG_FAST_TEXT;
    }
-+  /* Holding L fills the current page in one frame */
 +  instant = g_pc_settings.instant_text && !mEv_IsTitleDemo() && chkButton(BUTTON_L) &&
 +            (msg_p->status_flags & mMsg_STATUS_FLAG_CURSOL_JUST) == 0;
  #else
    if ((msg_p->status_flags & mMsg_STATUS_FLAG_CURSOL_JUST) == 0) {
      int fast_text = chkButton(BUTTON_B);
-@@ -1150,6 +1156,11 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
+@@ -1150,6 +1155,11 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
    if (msg_p->cancel_flag  && (msg_p->status_flags & mMsg_STATUS_FLAG_CURSOL_JUST) == 0) {
      *cursor_timer = 0.0f;
    }
@@ -107,7 +106,7 @@ index 77ce5345..01893bd9 100644
    else if (mMsg_Cursol_IsFastText(msg_p)) {
      /* Fast text drains at 2x. Also skips pauses. */
      *cursor_timer = MIN(*cursor_timer, mMsg_Cursol_FrameStep(msg_p));
-@@ -1239,7 +1250,11 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
+@@ -1239,7 +1249,11 @@ static int mMsg_Main_Cursol_ControlCursol(mMsg_Window_c* msg_p) {
            if (mMsg_sound_CodeVoice(msg_p, cur_idx)) {
              utter = TRUE;
            }

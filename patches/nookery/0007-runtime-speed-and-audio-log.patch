@@ -1,6 +1,5 @@
-Reason: log.txt reports the audio driver and the requested and obtained output format at
-startup, and every 10 s the tick rate, dt, game speed and audio rates (src/runtime_log.cpp), so a
-tester's log shows speed and audio-rate faults without device access.
+Reason: log.txt reports the audio driver and formats at startup, and every 10 s the tick rate, dt,
+game speed and audio rates (src/runtime_log.cpp).
 
 diff --git a/pc/src/pc_audio.c b/pc/src/pc_audio.c
 index e36eb73..cfd46cf 100644

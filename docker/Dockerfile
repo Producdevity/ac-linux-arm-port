@@ -1,10 +1,7 @@
-# Build environment: AArch64 Debian 11 (glibc 2.31, the oldest the supported firmware ships)
-# with LLVM 19 and LLVM's C++ library.
-#
-# Stage "base" matches the Dusklight port's dusk-ab:bullseye image. Bullseye's libstdc++ 10 lacks
-# C++20 pieces Aurora and Nookery use (std::bit_cast, atomic wait/notify, <chrono> calendar types,
-# std::ranges algorithms), so stage "build" adds libc++, which the build links statically, and
-# the profile runtime and llvm-profdata for profile-guided optimization.
+# AArch64 Debian 11, for glibc 2.31, the oldest the supported firmware ships, with LLVM 19.
+# Stage "base" matches the Dusklight port's dusk-ab:bullseye image. Stage "build" adds libc++,
+# linked statically, because Bullseye's libstdc++ 10 lacks C++20 parts that Aurora and Nookery use,
+# and the profile runtime.
 FROM --platform=linux/arm64 debian:bullseye AS base
 
 RUN printf '%s\n' 'deb http://archive.debian.org/debian bullseye main' \

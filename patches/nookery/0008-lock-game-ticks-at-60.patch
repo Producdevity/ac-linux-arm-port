@@ -1,7 +1,7 @@
-Reason: game code is written for 60 ticks per second and Nookery converts it to elapsed time
-piece by piece; unconverted code runs at the wrong speed at any other tick rate (upstream
-issues 83, 101, 106, 122). The limiter therefore always paces at 60 and ignores the Frame Limit
-setting and --framelimit; the overlay's 30 FPS mode lowers only the draw rate.
+Reason: game code is written for 60 ticks per second, and the parts Nookery has not converted to
+elapsed time run at the wrong speed at any other rate (upstream issues 83, 101, 106, 122). The
+limiter always paces at 60 and ignores the Frame Limit setting and --framelimit; the overlay's
+30 FPS mode lowers only the draw rate.
 
 diff --git a/pc/src/aurora_main.cpp b/pc/src/aurora_main.cpp
 index aaac5cd..4179278 100644

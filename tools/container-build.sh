@@ -1,7 +1,6 @@
 #!/bin/bash
-# Runs inside the build image (AArch64 Debian 11, glibc 2.31, LLVM 19 with libc++).
+# Runs inside the build image. Arguments are passed to CMake.
 # Mounts: /src this repository (read-only), /build the build directory.
-# Arguments are passed to CMake.
 set -euo pipefail
 
 LLVM=/usr/lib/llvm-19/bin
@@ -11,7 +10,7 @@ export CARGO_HOME=/build/cargo
 
 paths="-fmacro-prefix-map=/src/= -fmacro-prefix-map=/build/="
 
-# Dawn stays linked but is never initialised (Starlet draws); its backends are off.
+# Dawn stays linked but is never initialised (Starlet draws), so its backends are off.
 cmake -S /src -B /build -G Ninja \
   -DCMAKE_BUILD_TYPE="${BUILD_TYPE:-RelWithDebInfo}" \
   -DCMAKE_C_COMPILER=$LLVM/clang -DCMAKE_CXX_COMPILER=$LLVM/clang++ \
@@ -28,7 +27,7 @@ cmake -S /src -B /build -G Ninja \
   "$@"
 
 cmake --build /build --target acgc -j "${JOBS:-5}"
-# The symbol table stays: crash reports in log.txt name the functions.
+# The symbol table stays, so crash reports in log.txt name the functions.
 strip --strip-debug -o /build/bin/Nookery.stripped /build/bin/Nookery
-# libc++ is linked statically; the packager ships its licence from the image.
+# The packager ships the licence of the statically linked libc++.
 cp /usr/share/doc/libc++-19-dev/copyright /build/bin/LICENSE.libcxx.txt

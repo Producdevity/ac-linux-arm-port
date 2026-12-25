@@ -1,5 +1,4 @@
-/* Included at the end of m_map_ovl.c: reads the map menu's static tables and labels for the
-   second screen's town map (pc_town_map.h). */
+/* Included at the end of m_map_ovl.c, for the map menu's static tables and labels. */
 #include <string.h>
 #include "pc_town_map.h"
 #include "m_play.h"

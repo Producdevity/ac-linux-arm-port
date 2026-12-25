@@ -1,5 +1,4 @@
-Reason: with AURORA_RENDERER=starlet Aurora creates no ImGui context, and the menu bar asked
-ImGui for its viewport.
+Reason: under Starlet Aurora creates no ImGui context, and the menu bar asked ImGui for its viewport.
 
 diff --git a/extern/borealis/src/ui/menu_bar.cpp b/extern/borealis/src/ui/menu_bar.cpp
 index 5c142fd..b927e3e 100644

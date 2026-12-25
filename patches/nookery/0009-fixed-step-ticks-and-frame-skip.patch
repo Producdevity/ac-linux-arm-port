@@ -150,7 +150,7 @@ index c38b32f..556fa3e 100644
              this->frame_counter++;
 +#ifdef TARGET_PC
 +        } else if (game->disable_display == FALSE && !pc_draw) {
-+            /* Like the SREG 3 skip, but input and retrace still advance once per tick. */
++            /* Unlike the SREG 3 skip, input and retrace advance once per tick. */
 +            ac_aurora_skip_frame();
 +            this->frame_counter++;
 +#endif
@@ -171,7 +171,7 @@ index c38b32f..556fa3e 100644
              }
  
  #ifdef TARGET_PC
-+            /* Every tick is one 60 Hz frame: a late tick slows the game down as on the console. */
++            /* A late tick slows the game down as on the console. */
 +            dt_num_60fps_frames = 1.0;
 +            delta_time = FRAMES_TO_SECONDS(1.0);
 +            acgc_pacing_tick_begin();

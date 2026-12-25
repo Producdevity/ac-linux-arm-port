@@ -7,9 +7,8 @@
 namespace acgc::input {
 
 void register_handheld_controller_defaults() {
-    // The GameCube L is both the left trigger and the left shoulder: handhelds print L1 on the
-    // shoulder, and the trigger axis keeps the digital click Aurora derives from it only while L
-    // has no binding of its own.
+    // Handhelds print L1 on the shoulder. The trigger axis keeps the digital click Aurora derives
+    // from it only while L has no binding of its own.
     {
         const auto& pad = aurora::pad::controls();
         using aurora::binding::PhysicalInput;
@@ -27,9 +26,8 @@ void register_handheld_controller_defaults() {
         aurora::pad::set_default_controller_bindings(std::move(left));
     }
 
-    // SDL's buttons are positional (the overlay makes label-based firmware mappings positional) and
-    // these handhelds print the Nintendo layout, so the button labelled A reports SDL EAST. Saved
-    // profiles keep their own bindings.
+    // SDL's buttons are positional and these handhelds print the Nintendo layout, so the button
+    // labelled A reports SDL EAST.
     const auto& c = aurora::pad::controls();
     const struct { aurora::binding::ControlId control; SDL_GamepadButton button; } face[]{
         { c.a, SDL_GAMEPAD_BUTTON_EAST },

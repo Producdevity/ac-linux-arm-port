@@ -22,7 +22,7 @@ index 1bd538b..521359e 100644
      s_frame_started = aurora_begin_frame();
      acgc::input::game_pointer().set_running(s_frame_started && aurora_get_timescale() != 0.0f);
 @@ -607,6 +609,9 @@ int main(int argc, char* argv[]) {
-     // Starlet draws without RmlUi, so the host menu and the launcher are unavailable under it.
+     // The host menu and the launcher need RmlUi, which Starlet draws without.
      const char* renderer = std::getenv("AURORA_RENDERER");
      const bool starletRenderer = renderer != nullptr && std::strcmp(renderer, "starlet") == 0;
 +    if (starletRenderer) {

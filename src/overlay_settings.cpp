@@ -61,7 +61,7 @@ void register_overlay_settings()
 #ifdef ACGC_STARLET
     static const char* const frameRates[] = { "Auto", "60", "30" };
     const auto& enhancements = settings().enhancements;
-    // A new key: the old frame_rate stored 1 for 30, which is 60 here.
+    // A new key, because the old frame_rate stored 1 for 30, which is 60 here.
     add(kChoice, "frame_rate_mode", "Frame rate",
         "Auto draws 30 when 60 does not fit. The game always runs at full speed.",
         kFrameRateAuto, &s_frameRate, frameRates, 3);

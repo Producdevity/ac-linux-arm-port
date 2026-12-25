@@ -5,9 +5,8 @@
 #                                        series in build/nookery-refresh, one commit per patch
 #   tools/update-nookery.sh --export     write those commits back to patches/nookery
 #
-# When a patch does not apply, the script stops in build/nookery-refresh with Git's conflict
-# markers. Resolve them, commit (git add -A, git commit -m PATCH-NAME) and run it with --continue.
-# Each patch keeps its Reason header; only the diff is replaced.
+# When a patch does not apply, resolve the conflict in build/nookery-refresh, commit (git add -A,
+# git commit -m PATCH-NAME) and run it with --continue. Each patch keeps its Reason header.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)

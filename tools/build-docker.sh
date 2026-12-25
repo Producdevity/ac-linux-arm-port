@@ -1,9 +1,9 @@
 #!/bin/bash
 # Builds the port for Linux AArch64 in the bullseye build container and packages it.
 # Usage: tools/build-docker.sh [--pgo-generate | --pgo-use FILE.profdata] [--no-package]
-# Environment: BUILD_DIR (default build/aarch64), DIST_DIR (default dist), JOBS (default 5),
-# IMAGE (default ac-linux-arm-build:bullseye-libcxx, built from docker/Dockerfile when missing),
-# BUILD_TYPE (default RelWithDebInfo), and the packager's SDL3_SHIM or PORTMASTER_MV_DIR.
+# Environment: BUILD_DIR (default build/aarch64), DIST_DIR (default dist), JOBS (default 5), IMAGE
+# (default ac-linux-arm-build:bullseye-libcxx, built when missing), BUILD_TYPE (default
+# RelWithDebInfo), and the packager's SDL3_SHIM or PORTMASTER_MV_DIR.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)

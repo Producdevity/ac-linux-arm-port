@@ -2,8 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 project(AnimalCrossingLinuxArm VERSION 0.1.7 LANGUAGES C CXX)
 find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
 
-# The generated, patched Nookery tree. NOOKERY_SOURCE_DIR overrides it with a
-# working tree during patch development.
+# Replaces the generated, patched Nookery tree during patch development.
 set(NOOKERY_SOURCE_DIR "" CACHE PATH "Use this Nookery tree instead of preparing the pinned one")
 if(NOOKERY_SOURCE_DIR)
   set(NOOKERY_TREE "${NOOKERY_SOURCE_DIR}")
@@ -37,8 +36,8 @@ foreach(dir AURORA_STARLET_DIR STARLET_OVERLAY_DIR)
   endif()
 endforeach()
 
-# Profile-guided optimization: ACGC_PROFILE_GENERATE builds the instrumented binary,
-# ACGC_PROFILE_USE=FILE.profdata the optimized one.
+# ACGC_PROFILE_GENERATE builds the instrumented binary, ACGC_PROFILE_USE=FILE.profdata the
+# optimized one.
 option(ACGC_PROFILE_GENERATE "Build an instrumented binary for profile-guided optimization" OFF)
 set(ACGC_PROFILE_USE "" CACHE FILEPATH "Merged .profdata to optimize with")
 if(ACGC_PROFILE_GENERATE AND ACGC_PROFILE_USE)
@@ -47,8 +46,8 @@ endif()
 set(ACGC_PORT_DIR "${CMAKE_SOURCE_DIR}/src")
 add_subdirectory("${NOOKERY_TREE}" nookery)
 
-# The profile flags go to the game, Aurora, borealis, Starlet and the overlay, not to the fetched
-# dependencies, so all three build modes share one dependency build.
+# The fetched dependencies get no profile flags, so all three build modes share one dependency
+# build.
 function(acgc_profile_options dir)
   get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
   foreach(target IN LISTS targets)

@@ -7,7 +7,7 @@ extern "C" {
 // Main thread only.
 void acgc_pacing_game_start(void);
 void acgc_pacing_tick_begin(void);
-// After game_main: nonzero when this tick's display lists are drawn and presented.
+// After game_main: nonzero when this tick is drawn and presented.
 int acgc_pacing_draw_this_tick(void);
 // Waits for the next 60 Hz slot.
 void acgc_pacing_tick_end(void);
@@ -33,7 +33,7 @@ struct LogWindow {
     std::string mode;
 };
 
-// The figures since the previous call.
+// Since the previous call.
 LogWindow take_log_window();
 
 } // namespace acgc::pacing

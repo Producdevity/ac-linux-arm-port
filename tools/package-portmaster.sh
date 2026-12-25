@@ -1,13 +1,12 @@
 #!/bin/bash
-# Builds the PortMaster port folder and an installable animalcrossing.zip from a build directory
-# of tools/build-docker.sh.
-#
-# The game loads libSDL3.so.0 from libs.aarch64. The package ships the SDL3 build of
-# PortMaster-MV-New's Dusklight port, whose "sdl2" drivers pass video, audio and input to the
-# firmware's SDL2; Aurora's own SDL3 has no driver that reaches the panel on these devices.
-# SDL3_SHIM=FILE names a copy of that library, or PORTMASTER_MV_DIR a PortMaster-MV-New checkout
-# that has commit $SHIM_COMMIT. The library's SHA-256 must match $SHIM_SHA256.
+# Builds the PortMaster port folder and an installable animalcrossing.zip from a build directory of
+# tools/build-docker.sh.
 # Usage: [SDL3_SHIM=FILE | PORTMASTER_MV_DIR=DIR] tools/package-portmaster.sh BUILD_DIR OUTPUT_DIR
+#
+# The package ships the SDL3 build of PortMaster-MV-New's Dusklight port, whose "sdl2" drivers use
+# the firmware's SDL2; Aurora's own SDL3 cannot reach the panel on these devices. SDL3_SHIM names a
+# copy of it, PORTMASTER_MV_DIR a PortMaster-MV-New checkout that has commit $SHIM_COMMIT. Its
+# SHA-256 must match $SHIM_SHA256.
 set -euo pipefail
 
 SHIM_COMMIT=81edfadc97ef2620ca0dd7a8fe25cd1d2172be60
@@ -95,13 +94,12 @@ cp "$deps/nlohmann_json-src/LICENSE.MIT" "$licenses/LICENSE.nlohmann_json.txt"
 cp "$deps/cxxopts-src/LICENSE" "$licenses/LICENSE.cxxopts.txt"
 cp "$root/THIRD_PARTY_NOTICES.md" "$licenses/THIRD_PARTY_NOTICES.md"
 
-# The catalogue images are device captures of the game, kept out of the repository.
+# The catalogue images are captures of the game, kept out of the repository.
 for image in screenshot.jpg cover.jpg; do
     [ -f "$root/packaging/ports/$name/$image" ] || echo "note: no packaging/ports/$name/$image; the package has no catalogue image" >&2
 done
 
-# PortMaster's release zips keep the launcher at the root and move the catalogue
-# files into the port folder, with the README renamed after the port.
+# PortMaster's release zips keep the launcher at the root and name the README after the port.
 zip_root="$stage/zip"
 mkdir "$zip_root"
 cp "$port/Animal Crossing.sh" "$zip_root/"

@@ -1,6 +1,5 @@
-// Built only into ACGC_PROFILE_GENERATE binaries. The frontend ends the game with a signal, which
-// skips the profile runtime's exit handler, so a training run sets ACGC_PROFILE_SECONDS and the
-// profile is written here before the process exits.
+// Only in ACGC_PROFILE_GENERATE binaries. The frontend ends the game with a signal, which skips the
+// profile runtime's exit handler, so the profile is written after ACGC_PROFILE_SECONDS.
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>

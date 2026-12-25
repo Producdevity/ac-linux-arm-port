@@ -30,8 +30,7 @@
 namespace acgc::second_screen {
 namespace {
 
-// Laid out at 640x480, the RG DS panel, in whole multiples of the game's texels; other screen
-// sizes scale the result.
+// The RG DS panel; other screen sizes scale the result.
 constexpr int kWidth = 640;
 constexpr int kHeight = 480;
 // The map menu draws the top-left 22x22 texels of each 32x32 acre texture.
@@ -44,7 +43,6 @@ constexpr int kPanelX = 412;
 constexpr int kPanelRight = 620;
 // Logic frames between two reads of the game's state.
 constexpr unsigned kReadInterval = 20;
-// A tapped acre stays selected this long without another touch.
 constexpr Uint64 kSelectionMs = 5000;
 
 struct Rgb {
@@ -156,7 +154,7 @@ void draw_acre(Canvas& c, const std::uint8_t* t, const unsigned short* pal, int 
     }
 }
 
-// The map cursor's texture is one quarter, mirrored on both axes, stretched over the acre.
+// The map cursor's texture is one quarter, mirrored on both axes.
 void draw_cursor(Canvas& c, const std::uint8_t* t, int x0, int y0)
 {
     for (int y = 0; y < kAcre; ++y) {
@@ -169,7 +167,7 @@ void draw_cursor(Canvas& c, const std::uint8_t* t, int x0, int y0)
     }
 }
 
-// The game's message font: 12x16 cells, drawn from the left and cut to the glyph's advance.
+// 12x16 cells, drawn from the left and cut to the glyph's advance.
 int draw_text(Canvas& c, const std::uint8_t* font, const unsigned char* text, int len, int x0, int y0, Rgb col,
     int scale = 1)
 {
@@ -260,7 +258,6 @@ void compose(Canvas& c, const pc_town_map_state& s, int selected)
     centred(s.town, name_length(s.town, 8), kGridY + 14, kTownName, 2);
     char line[32];
     if (selected >= 0) {
-        // As the map menu's label for the acre under its cursor.
         std::snprintf(line, sizeof line, "%c-%d", 'A' + sel_z, sel_x + 1);
         centred_ascii(line, kGridY + 60, kText, 2);
         for (int i = 0; i < PC_TOWN_MAP_LABELS; ++i) {
@@ -482,10 +479,9 @@ void touch(float x, float y)
     spo_screen_invalidate();
 }
 
-// Touches on any window but the game's are this screen's; Aurora routes only the game window's
-// input, so they never reach the game. On the RG DS this SDL build reports such a touch only as a
-// mouse button at the stale pointer position, so the position comes from the touch panel's own
-// device: each down on a direct-touch panel is paired with the second window's button press.
+// Aurora routes only the game window's touches to the game. On the RG DS SDL reports a touch on the
+// second window only as a mouse button at a stale position, so the position comes from the touch
+// panel's own device: each press is paired with a down on that panel.
 using Clock = std::chrono::steady_clock;
 constexpr auto kPairWindow = std::chrono::milliseconds(400);
 
@@ -644,7 +640,7 @@ bool SDLCALL watch_touch(void*, SDL_Event* event)
 
 const spo_screen_desc s_desc{ sizeof(spo_screen_desc), 0, draw, nullptr, nullptr, 10 };
 
-// Development captures without a second screen: composes on the main thread instead.
+// Development captures without a second screen: composes on the main thread.
 void dump_canvas()
 {
     static unsigned dumped = ~0u;
