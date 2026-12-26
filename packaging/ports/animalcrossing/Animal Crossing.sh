@@ -49,7 +49,7 @@ fi
 [ -f "$cache/programs.list" ] || cp programs.list "$cache/programs.list"
 [ -f conf/overlay.ini ] || cp overlay.default.ini conf/overlay.ini
 
-# gptokeyb also quits on Guide+Start, and AmberELEC maps Guide to R3 on the R36S. SDL keeps the last mapping.
+# AmberELEC maps Guide to R3 on the R36S. SDL keeps the last mapping.
 if [ "$CFW_NAME" = AmberELEC ] && grep ',GO-Super Gamepad,' <<< "$sdl_controllerconfig" | grep -qv 'rightstick:'; then
   pm_pad=$(grep -m1 ',GO-Super Gamepad,' "$controlfolder/gamecontrollerdb.txt")
   [ -n "$pm_pad" ] && sdl_controllerconfig="$sdl_controllerconfig"$'\n'"$pm_pad"
@@ -65,6 +65,7 @@ export STARLET_OVERLAY_NAME="Animal Crossing"
 export STARLET_OVERLAY_AUTHOR="Producdevity"
 
 $ESUDO chmod +x "$GAMEDIR/animalcrossing.${DEVICE_ARCH}"
+export HOTKEY="${HOTKEY:-back}"
 $GPTOKEYB "animalcrossing.${DEVICE_ARCH}" &
 pm_platform_helper "$GAMEDIR/animalcrossing.${DEVICE_ARCH}"
 ./animalcrossing.${DEVICE_ARCH} --disc "${discs[0]}"
