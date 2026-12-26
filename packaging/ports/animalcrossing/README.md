@@ -12,8 +12,7 @@ This is an unofficial fan project, not affiliated with Nintendo. Report problems
 [GitHub issue](https://github.com/Producdevity/ac-linux-arm-port/issues) and attach
 `animalcrossing/log.txt` from the run where it happened.
 
-The port needs OpenGL ES 3.1 and glibc 2.31 or newer. Nookery's launcher menu and settings window are
-not available.
+The port needs OpenGL ES 3.1 and glibc 2.31 or newer.
 
 ## Installation
 
@@ -45,6 +44,7 @@ Buttons follow the Nintendo layout: A is the right face button, B the bottom, X 
 | Left stick | Control stick |
 | Right stick | C stick |
 | Start | Start |
+| Select | Nookery's own menu: settings, controls and quit |
 | Menu (Guide) | Settings menu and performance overlay |
 | Start + Select | Quit |
 

@@ -66,7 +66,6 @@ export STARLET_OVERLAY_AUTHOR="Producdevity"
 $ESUDO chmod +x "$GAMEDIR/animalcrossing.${DEVICE_ARCH}"
 $GPTOKEYB "animalcrossing.${DEVICE_ARCH}" &
 pm_platform_helper "$GAMEDIR/animalcrossing.${DEVICE_ARCH}"
-# Starlet draws without RmlUi, so there is no launcher menu to pick the disc in.
 ./animalcrossing.${DEVICE_ARCH} --disc "${discs[0]}"
 
 pm_finish

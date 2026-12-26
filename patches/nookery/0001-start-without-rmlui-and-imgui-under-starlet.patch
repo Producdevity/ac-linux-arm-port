@@ -1,6 +1,6 @@
-Reason: under Starlet Aurora creates no RmlUi or ImGui context, so a disc on the command line
-starts the game without the host menu and the ImGui debug UI. DC*Range reports CPU writes to
-Starlet, and CMake adds the port's sources (src/port.cmake).
+Reason: under Starlet a disc on the command line starts the game even when RmlUi cannot start, and
+the ImGui debug UI is skipped, because Aurora creates no ImGui context. DC*Range reports CPU writes
+to Starlet, and CMake adds the port's sources (src/port.cmake).
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index 0b39e9df..75acc1a3 100644
@@ -40,7 +40,7 @@ index a34ce5cb..1bd538bf 100644
      acgc::apply_legacy_keyboard_input();
      acgc::observe_runtime_settings();
 -    if (!acgc::ui::initialize()) {
-+    // The host menu and the launcher need RmlUi, which Starlet draws without.
++    // Under Starlet a disc on the command line runs without the host menu.
 +    const char* renderer = std::getenv("AURORA_RENDERER");
 +    const bool starletRenderer = renderer != nullptr && std::strcmp(renderer, "starlet") == 0;
 +    const bool hostMenu = acgc::ui::initialize();
