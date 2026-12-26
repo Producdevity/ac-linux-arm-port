@@ -20,7 +20,8 @@ This is an unofficial fan project, not affiliated with Nintendo.
 The port adds to Nookery:
 
 - A [settings menu and performance overlay](https://github.com/Producdevity/sbc-port-overlay) with a
-  Game page for the frame rate, always-fast text and Hold L for instant text.
+  Game page for the frame rate, always-fast text, Hold L for instant text, Solo Nookington's and No
+  Resetti.
 - Hold L for instant text, based on the turbo text of Dia's
   [ACGC-PC-Port](https://github.com/Dia2809/ACGC-PC-Port).
 - Handheld controls: face buttons by their Nintendo labels, and L on both L1 and L2.
