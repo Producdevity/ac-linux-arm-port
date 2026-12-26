@@ -1,5 +1,4 @@
-# Included by the patched Nookery CMakeLists.txt after the acgc target exists. ACGC_PORT_DIR is
-# this directory.
+# Included by the patched Nookery CMakeLists.txt after the acgc target exists.
 
 target_sources(acgc PRIVATE
     ${ACGC_PORT_DIR}/controller_defaults.cpp
@@ -22,10 +21,8 @@ if (ACGC_PROFILE_GENERATE)
 endif ()
 
 if (AURORA_STARLET_DIR)
-    # The game reports its CPU writes to Aurora's Starlet bridge.
     target_compile_definitions(acgc PRIVATE ACGC_STARLET=1)
     if (TARGET spo::static)
-        # The overlay's library is already linked through Aurora.
         target_link_libraries(acgc PRIVATE spo::static)
         target_compile_definitions(acgc PRIVATE ACGC_SECOND_SCREEN=1)
     endif ()

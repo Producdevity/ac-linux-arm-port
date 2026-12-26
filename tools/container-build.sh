@@ -1,6 +1,6 @@
 #!/bin/bash
-# Runs inside the build image. Arguments are passed to CMake.
-# Mounts: /src this repository (read-only), /build the build directory.
+# Runs inside the build image. Mounts: /src this repository (read-only), /build the build
+# directory.
 set -euo pipefail
 
 LLVM=/usr/lib/llvm-19/bin
@@ -29,5 +29,4 @@ cmake -S /src -B /build -G Ninja \
 cmake --build /build --target acgc -j "${JOBS:-5}"
 # The symbol table stays, so crash reports in log.txt name the functions.
 strip --strip-debug -o /build/bin/Nookery.stripped /build/bin/Nookery
-# The packager ships the licence of the statically linked libc++.
 cp /usr/share/doc/libc++-19-dev/copyright /build/bin/LICENSE.libcxx.txt

@@ -46,8 +46,7 @@ endif()
 set(ACGC_PORT_DIR "${CMAKE_SOURCE_DIR}/src")
 add_subdirectory("${NOOKERY_TREE}" nookery)
 
-# The fetched dependencies get no profile flags, so all three build modes share one dependency
-# build.
+# The dependencies get no profile flags, so all three build modes share one dependency build.
 function(acgc_profile_options dir)
   get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
   foreach(target IN LISTS targets)

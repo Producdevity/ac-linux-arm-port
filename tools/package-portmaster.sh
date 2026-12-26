@@ -1,12 +1,9 @@
 #!/bin/bash
-# Builds the PortMaster port folder and an installable animalcrossing.zip from a build directory of
-# tools/build-docker.sh.
 # Usage: [SDL3_SHIM=FILE | PORTMASTER_MV_DIR=DIR] tools/package-portmaster.sh BUILD_DIR OUTPUT_DIR
 #
 # The package ships the SDL3 build of PortMaster-MV-New's Dusklight port, whose "sdl2" drivers use
 # the firmware's SDL2; Aurora's own SDL3 cannot reach the panel on these devices. SDL3_SHIM names a
-# copy of it, PORTMASTER_MV_DIR a PortMaster-MV-New checkout that has commit $SHIM_COMMIT. Its
-# SHA-256 must match $SHIM_SHA256.
+# copy of it, PORTMASTER_MV_DIR a PortMaster-MV-New checkout that has commit $SHIM_COMMIT.
 set -euo pipefail
 
 SHIM_COMMIT=81edfadc97ef2620ca0dd7a8fe25cd1d2172be60
@@ -67,7 +64,6 @@ case "$profile" in
     instrumented) build_kind="instrumented for PGO training" ;;
     *) build_kind="no PGO" ;;
 esac
-# The launcher prints this, so a log names the package even when the game never ran.
 echo "$version (Nookery $nookery, Starlet $starlet, sbc-port-overlay $overlay, $build_kind)" > "$port/$name/VERSION"
 
 licenses="$port/$name/licenses"
@@ -96,7 +92,6 @@ cp "$port/$name/res/fonts/OpenSans-OFL.txt" "$licenses/LICENSE.OpenSans.txt"
 cp "$port/$name/res/fonts/MaterialSymbols-LICENSE.txt" "$licenses/LICENSE.MaterialSymbols.txt"
 cp "$root/THIRD_PARTY_NOTICES.md" "$licenses/THIRD_PARTY_NOTICES.md"
 
-# The catalogue images are captures of the game, kept out of the repository.
 for image in screenshot.jpg cover.jpg; do
     [ -f "$root/packaging/ports/$name/$image" ] || echo "note: no packaging/ports/$name/$image; the package has no catalogue image" >&2
 done

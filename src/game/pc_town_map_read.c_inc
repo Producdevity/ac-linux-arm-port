@@ -58,7 +58,6 @@ static void pc_town_map_animal_name(u8* dst, mActor_name_t npc_id) {
     memcpy(dst, cached_name[i], ANIMAL_NAME_LEN);
 }
 
-/* The labels mMP_set_house_data and mMP_set_field_data give each acre. */
 static void pc_town_map_read_labels(pc_town_map_state* out) {
     static u8 free_str[PLAYER_NAME_LEN] = "free    ";
     Private_c* priv = Save_Get(private_data);

@@ -7,8 +7,8 @@
 namespace acgc::input {
 
 void register_handheld_controller_defaults() {
-    // Handhelds print L1 on the shoulder. The trigger axis keeps the digital click Aurora derives
-    // from it only while L has no binding of its own.
+    // The trigger axis keeps the digital click Aurora derives from it only while L has no binding
+    // of its own.
     {
         const auto& pad = aurora::pad::controls();
         using aurora::binding::PhysicalInput;

@@ -138,9 +138,8 @@ def prepare(source, starlet, output, lock_path):
         apply(stage, nookery_patches)
         shutil.rmtree(stage / ".git")
         if output.exists():
-            # Unchanged files keep their timestamps, so a new patch rebuilds only what it touches.
-            # Changed files get the current time: upstream's older timestamps would hide a removed
-            # patch from the build.
+            # Unchanged files keep their timestamps. Changed files get the current time: upstream's
+            # older timestamps would hide a removed patch from the build.
             for path in stage.rglob("*"):
                 previous = output / path.relative_to(stage)
                 if path.is_symlink() or previous.is_symlink() or not path.is_file():

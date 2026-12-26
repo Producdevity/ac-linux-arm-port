@@ -9,11 +9,9 @@ extern "C" {
 #define PC_TOWN_MAP_ACRES_Z 6
 #define PC_TOWN_MAP_LABELS 4
 
-/* How the map menu colours an acre's label line. */
 enum { PC_TOWN_MAP_RESIDENT = 1, PC_TOWN_MAP_FREE_HOUSE, PC_TOWN_MAP_BUILDING };
 
-/* Read on the game thread. Texture pointers point at the game's own loaded art (GX tiled
-   layouts). */
+/* Game thread. Texture pointers point at the game's own loaded art (GX tiled layouts). */
 typedef struct pc_town_map_state {
     int valid; /* in the player's town, outside the title demo */
     const unsigned char* acre_tex[PC_TOWN_MAP_ACRES_Z][PC_TOWN_MAP_ACRES_X]; /* CI4 32x32 */

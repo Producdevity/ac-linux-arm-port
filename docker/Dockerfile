@@ -1,7 +1,5 @@
-# AArch64 Debian 11, for glibc 2.31, the oldest the supported firmware ships, with LLVM 19.
-# Stage "base" matches the Dusklight port's dusk-ab:bullseye image. Stage "build" adds libc++,
-# linked statically, because Bullseye's libstdc++ 10 lacks C++20 parts that Aurora and Nookery use,
-# and the profile runtime.
+# Debian 11 for glibc 2.31, the oldest the supported firmware ships. libc++ is linked statically,
+# because libstdc++ 10 lacks C++20 parts that Aurora and Nookery use.
 FROM --platform=linux/arm64 debian:bullseye AS base
 
 RUN printf '%s\n' 'deb http://archive.debian.org/debian bullseye main' \

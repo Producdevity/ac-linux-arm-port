@@ -66,7 +66,6 @@ lock.update(revision=head(source), aurora=head(source + "/extern/aurora"),
 open(lock_path, "w").write(json.dumps(lock, indent=2) + "\n")
 PY
     echo "Nookery pinned at $(git -C "$nookery" describe --tags --always)"
-    # Upstream plus the Aurora series as the base commits, then one commit per Nookery patch.
     if [ -e "$work" ]; then
         case "$work" in "$root"/build/*) rm -rf "${work:?}" ;; *) echo "refusing to remove $work" >&2; exit 1 ;; esac
     fi

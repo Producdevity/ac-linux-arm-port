@@ -9,11 +9,9 @@ void acgc_pacing_game_start(void);
 void acgc_pacing_tick_begin(void);
 // After game_main: nonzero when this tick is drawn and presented.
 int acgc_pacing_draw_this_tick(void);
-// Waits for the next 60 Hz slot.
 void acgc_pacing_tick_end(void);
 // This tick's display lists copy the EFB.
 void acgc_pacing_request_draw(void);
-// ac_aurora_end_frame: a frame was presented.
 void acgc_pacing_frame_presented(void);
 
 #ifdef __cplusplus

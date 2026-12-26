@@ -167,7 +167,6 @@ void draw_cursor(Canvas& c, const std::uint8_t* t, int x0, int y0)
     }
 }
 
-// 12x16 cells, drawn from the left and cut to the glyph's advance.
 int draw_text(Canvas& c, const std::uint8_t* font, const unsigned char* text, int len, int x0, int y0, Rgb col,
     int scale = 1)
 {
