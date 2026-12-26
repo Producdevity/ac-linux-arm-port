@@ -92,6 +92,8 @@ cp "$deps/imgui-src/LICENSE.txt" "$licenses/LICENSE.imgui.txt"
 cp "$deps/rmlui-src/LICENSE.txt" "$licenses/LICENSE.rmlui.txt"
 cp "$deps/nlohmann_json-src/LICENSE.MIT" "$licenses/LICENSE.nlohmann_json.txt"
 cp "$deps/cxxopts-src/LICENSE" "$licenses/LICENSE.cxxopts.txt"
+cp "$port/$name/res/fonts/OpenSans-OFL.txt" "$licenses/LICENSE.OpenSans.txt"
+cp "$port/$name/res/fonts/MaterialSymbols-LICENSE.txt" "$licenses/LICENSE.MaterialSymbols.txt"
 cp "$root/THIRD_PARTY_NOTICES.md" "$licenses/THIRD_PARTY_NOTICES.md"
 
 # The catalogue images are captures of the game, kept out of the repository.

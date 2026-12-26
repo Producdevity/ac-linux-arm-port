@@ -48,6 +48,12 @@ The package ships `libs.aarch64/libSDL3.so.0` from PortMaster-MV-New
 pass video, audio and input to the firmware's SDL2. SDL is licensed under the zlib License,
 shipped as `licenses/LICENSE.SDL.txt`.
 
+## Fonts
+
+`res/fonts` contains Open Sans, SIL Open Font License 1.1, shipped as `licenses/LICENSE.OpenSans.txt`,
+and Material Symbols, Apache-2.0, shipped as `licenses/LICENSE.MaterialSymbols.txt`. Nookery's menus
+use them.
+
 ## Statically linked libraries
 
 The build fetches these at pinned versions and links them into the game binary:
