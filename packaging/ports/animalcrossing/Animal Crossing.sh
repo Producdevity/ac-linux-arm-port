@@ -49,7 +49,7 @@ fi
 [ -f "$cache/programs.list" ] || cp programs.list "$cache/programs.list"
 [ -f conf/overlay.ini ] || cp overlay.default.ini conf/overlay.ini
 
-# AmberELEC's GO-Super Gamepad mapping leaves FN unmapped; SDL uses the last mapping given.
+# gptokeyb also quits on Guide+Start, and AmberELEC maps Guide to R3 on the R36S. SDL keeps the last mapping.
 if [ "$CFW_NAME" = AmberELEC ] && grep ',GO-Super Gamepad,' <<< "$sdl_controllerconfig" | grep -qv 'rightstick:'; then
   pm_pad=$(grep -m1 ',GO-Super Gamepad,' "$controlfolder/gamecontrollerdb.txt")
   [ -n "$pm_pad" ] && sdl_controllerconfig="$sdl_controllerconfig"$'\n'"$pm_pad"
