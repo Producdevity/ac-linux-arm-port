@@ -38,13 +38,6 @@ echo "Disc: ${discs[0]}"
 export XDG_DATA_HOME="$GAMEDIR/runtime"
 cache="$XDG_DATA_HOME/Nookery/starlet"
 mkdir -p "$cache" conf
-# A new build may need different shaders: drop the compiled ones, keep the program list.
-# File dates can't tell: on KNULLI's user partition touch dates a file 1970.
-if [ "$(cat VERSION)" != "$(cat "$XDG_DATA_HOME/.version" 2>/dev/null)" ]; then
-  echo "New build: clearing the shader cache."
-  find "$cache" -mindepth 1 -maxdepth 1 ! -name programs.list -exec rm -rf {} +
-  cp VERSION "$XDG_DATA_HOME/.version"
-fi
 # Shaders to build before they are first drawn; the game adds to the list.
 [ -f "$cache/programs.list" ] || cp programs.list "$cache/programs.list"
 [ -f conf/overlay.ini ] || cp overlay.default.ini conf/overlay.ini
