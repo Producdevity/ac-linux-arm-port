@@ -24,7 +24,7 @@ The port needs OpenGL ES 3.1 and glibc 2.31 or newer.
    `ROMS/Ports`. Any filename works; the launcher uses the first image it finds.
 3. Launch Animal Crossing.
 
-The game builds its shaders again after an update, so the first minutes can stutter.
+The first launch builds the game's shaders. Updates keep them.
 
 ## Saves
 
