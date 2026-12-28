@@ -21,7 +21,7 @@ while [ $# -gt 0 ]; do
     --pgo-use)
       [ -f "${2:-}" ] || { echo "--pgo-use needs a .profdata file" >&2; exit 2; }
       profile=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
-      profile_args=(-DACGC_PROFILE_GENERATE=OFF -DACGC_PROFILE_USE=/profile/$(basename "$profile"))
+      profile_args=(-DACGC_PROFILE_GENERATE=OFF "-DACGC_PROFILE_USE=/profile/$(basename "$profile")")
       shift 2 ;;
     --no-package) package=no; shift ;;
     *) echo "usage: $0 [--pgo-generate | --pgo-use FILE.profdata] [--no-package]" >&2; exit 2 ;;
