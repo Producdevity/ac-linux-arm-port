@@ -6,24 +6,24 @@ submodules) stays untouched. Its tracked files are copied to the output, then
 patches/aurora/series is applied inside extern/aurora and patches/nookery/series
 at the root. Series entries named starlet/<file> come from the pinned Starlet
 submodule's integrations/aurora directory; the others are this port's own."""
+
 import argparse
 import filecmp
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = ".ac-port.json"
 
 
 def git(cwd, *args):
-    return subprocess.run(["git", "-C", str(cwd), *args], check=True,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return subprocess.run(["git", "-C", str(cwd), *args], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
 
 def tree_digest(root):
@@ -51,7 +51,7 @@ def read_series(series_path, starlet):
             continue
         if name.startswith("starlet/"):
             base = (starlet / "integrations/aurora").resolve()
-            patch = (base / name[len("starlet/"):]).resolve()
+            patch = (base / name[len("starlet/") :]).resolve()
         else:
             base = series_path.parent.resolve()
             patch = (base / name).resolve()
@@ -64,12 +64,17 @@ def read_series(series_path, starlet):
 
 
 def check_pins(source, lock):
-    for directory, key in ((source, "revision"), (source / "extern/aurora", "aurora"),
-                           (source / "extern/borealis", "borealis")):
+    for directory, key in (
+        (source, "revision"),
+        (source / "extern/aurora", "aurora"),
+        (source / "extern/borealis", "borealis"),
+    ):
         actual = git(directory, "rev-parse", "HEAD").stdout.decode().strip()
         if actual != lock[key]:
-            raise ValueError(f"{directory.relative_to(ROOT)} is at {actual}, the lock pins {lock[key]}; "
-                             "run git submodule update --init --recursive")
+            raise ValueError(
+                f"{directory.relative_to(ROOT)} is at {actual}, the lock pins {lock[key]}; "
+                "run git submodule update --init --recursive"
+            )
     if git(source, "status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none").stdout:
         raise ValueError("third_party/nookery must be pristine")
 
@@ -110,10 +115,8 @@ def prepare(source, starlet, output, lock_path):
     nookery_patches = read_series(ROOT / "patches/nookery/series", starlet)
     identity = {
         "lock": lock,
-        "aurora": [{"name": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
-                   for p in aurora_patches],
-        "nookery": [{"name": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
-                    for p in nookery_patches],
+        "aurora": [{"name": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in aurora_patches],
+        "nookery": [{"name": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in nookery_patches],
         "preparer": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     }
     marker = output / MARKER
@@ -144,13 +147,17 @@ def prepare(source, starlet, output, lock_path):
                 previous = output / path.relative_to(stage)
                 if path.is_symlink() or previous.is_symlink() or not path.is_file():
                     continue
-                if (previous.is_file() and path.stat().st_mode == previous.stat().st_mode and
-                        filecmp.cmp(path, previous, shallow=False)):
+                if (
+                    previous.is_file()
+                    and path.stat().st_mode == previous.stat().st_mode
+                    and filecmp.cmp(path, previous, shallow=False)
+                ):
                     os.utime(path, ns=(path.stat().st_atime_ns, previous.stat().st_mtime_ns))
                 else:
                     os.utime(path)
-        (stage / MARKER).write_text(json.dumps(
-            {"inputs": identity, "tree_sha256": tree_digest(stage)}, indent=2) + "\n")
+        (stage / MARKER).write_text(
+            json.dumps({"inputs": identity, "tree_sha256": tree_digest(stage)}, indent=2) + "\n"
+        )
         backup = output.with_name(output.name + ".previous")
         if backup.exists():
             raise ValueError(f"Previous output requires inspection: {backup}")
@@ -164,8 +171,10 @@ def prepare(source, starlet, output, lock_path):
             raise
         if backup.exists():
             shutil.rmtree(backup)
-        print(f"Nookery {lock['revision'][:10]}: prepared with {len(aurora_patches)} Aurora and "
-              f"{len(nookery_patches)} Nookery patches")
+        print(
+            f"Nookery {lock['revision'][:10]}: prepared with {len(aurora_patches)} Aurora and "
+            f"{len(nookery_patches)} Nookery patches"
+        )
     finally:
         if stage.exists():
             shutil.rmtree(stage)

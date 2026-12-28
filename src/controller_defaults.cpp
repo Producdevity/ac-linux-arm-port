@@ -14,12 +14,12 @@ void register_handheld_controller_defaults() {
         using aurora::binding::PhysicalInput;
         std::vector<aurora::binding::Binding> left;
         left.push_back({
-            .input = { .control = PhysicalInput::GamepadButton{ SDL_GAMEPAD_BUTTON_LEFT_SHOULDER } },
+            .input = {.control = PhysicalInput::GamepadButton{SDL_GAMEPAD_BUTTON_LEFT_SHOULDER}},
             .target = pad.l,
         });
         left.push_back({
-            .input = { .control = PhysicalInput::GamepadAxis{ SDL_GAMEPAD_AXIS_LEFT_TRIGGER,
-                           PhysicalInput::GamepadAxis::Direction::Positive } },
+            .input = {.control = PhysicalInput::GamepadAxis{SDL_GAMEPAD_AXIS_LEFT_TRIGGER,
+                                                            PhysicalInput::GamepadAxis::Direction::Positive}},
             .target = pad.l,
             .threshold = 31151.f / 32767.f,
         });
@@ -29,16 +29,19 @@ void register_handheld_controller_defaults() {
     // SDL's buttons are positional and these handhelds print the Nintendo layout, so the button
     // labelled A reports SDL EAST.
     const auto& c = aurora::pad::controls();
-    const struct { aurora::binding::ControlId control; SDL_GamepadButton button; } face[]{
-        { c.a, SDL_GAMEPAD_BUTTON_EAST },
-        { c.b, SDL_GAMEPAD_BUTTON_SOUTH },
-        { c.x, SDL_GAMEPAD_BUTTON_NORTH },
-        { c.y, SDL_GAMEPAD_BUTTON_WEST },
+    const struct {
+        aurora::binding::ControlId control;
+        SDL_GamepadButton button;
+    } face[]{
+        {c.a, SDL_GAMEPAD_BUTTON_EAST},
+        {c.b, SDL_GAMEPAD_BUTTON_SOUTH},
+        {c.x, SDL_GAMEPAD_BUTTON_NORTH},
+        {c.y, SDL_GAMEPAD_BUTTON_WEST},
     };
     std::vector<aurora::binding::Binding> pad;
     for (const auto& entry : face) {
         pad.push_back({
-            .input = { .control = aurora::binding::PhysicalInput::GamepadButton{ entry.button } },
+            .input = {.control = aurora::binding::PhysicalInput::GamepadButton{entry.button}},
             .target = entry.control,
         });
     }

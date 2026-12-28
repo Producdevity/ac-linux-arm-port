@@ -49,17 +49,17 @@ struct Rgb {
     int r, g, b;
 };
 // Colours of the map menu's display lists (kan_win.c, kan_hyouji.c, m_map_ovl.c).
-constexpr Rgb kWoodLight{ 255, 255, 85 }, kWoodDark{ 185, 0, 0 };
-constexpr Rgb kNumberDark{ 60, 100, 60 }, kNumberLight{ 100, 255, 80 };
-constexpr Rgb kLetterDark{ 60, 80, 130 }, kLetterLight{ 70, 240, 255 };
-constexpr Rgb kBar{ 85, 55, 55 };
-constexpr Rgb kPanel{ 255, 255, 175 };
-constexpr Rgb kCursor{ 255, 255, 50 };
-constexpr Rgb kTownName{ 60, 60, 255 };
-constexpr Rgb kText{ 85, 55, 55 };
-constexpr Rgb kResident{ 255, 75, 40 }, kFreeHouse{ 165, 145, 140 }, kBuilding{ 120, 95, 205 };
+constexpr Rgb kWoodLight{255, 255, 85}, kWoodDark{185, 0, 0};
+constexpr Rgb kNumberDark{60, 100, 60}, kNumberLight{100, 255, 80};
+constexpr Rgb kLetterDark{60, 80, 130}, kLetterLight{70, 240, 255};
+constexpr Rgb kBar{85, 55, 55};
+constexpr Rgb kPanel{255, 255, 175};
+constexpr Rgb kCursor{255, 255, 50};
+constexpr Rgb kTownName{60, 60, 255};
+constexpr Rgb kText{85, 55, 55};
+constexpr Rgb kResident{255, 75, 40}, kFreeHouse{165, 145, 140}, kBuilding{120, 95, 205};
 
-std::atomic<bool> s_open{ false };
+std::atomic<bool> s_open{false};
 // Development captures: the screen also shows the title demo's town and writes each new frame here.
 const char* const s_dump = std::getenv("NOOKERY_TOWN_MAP_DUMP");
 
@@ -75,14 +75,12 @@ unsigned s_serial = 0;
 int s_selected = -1;
 Uint64 s_selected_at = 0;
 bool s_tappable = false;
-std::atomic<int> s_screen_w{ kWidth }, s_screen_h{ kHeight };
-
+std::atomic<int> s_screen_w{kWidth}, s_screen_h{kHeight};
 
 struct Canvas {
     std::uint8_t px[kWidth * kHeight * 4];
 
-    void blend(int x, int y, Rgb c, int a)
-    {
+    void blend(int x, int y, Rgb c, int a) {
         if (x < 0 || y < 0 || x >= kWidth || y >= kHeight || a <= 0) {
             return;
         }
@@ -92,8 +90,7 @@ struct Canvas {
         p[2] = static_cast<std::uint8_t>((c.b * a + p[2] * (255 - a)) / 255);
         p[3] = 255;
     }
-    void fill(int x0, int y0, int x1, int y1, Rgb c)
-    {
+    void fill(int x0, int y0, int x1, int y1, Rgb c) {
         for (int y = y0; y < y1; ++y) {
             for (int x = x0; x < x1; ++x) {
                 blend(x, y, c, 255);
@@ -103,29 +100,25 @@ struct Canvas {
 };
 
 // GX texture layouts: 4-bit formats in 8x8 tiles of 32 bytes, 8-bit formats in 8x4 tiles.
-int texel4(const std::uint8_t* t, int width, int x, int y)
-{
+int texel4(const std::uint8_t* t, int width, int x, int y) {
     const int tile = (y >> 3) * (width >> 3) + (x >> 3);
     const int i = ((y & 7) << 3) | (x & 7);
     const std::uint8_t b = t[tile * 32 + (i >> 1)];
     return (i & 1) ? (b & 15) : (b >> 4);
 }
 
-std::uint8_t texel8(const std::uint8_t* t, int width, int x, int y)
-{
+std::uint8_t texel8(const std::uint8_t* t, int width, int x, int y) {
     const int tile = (y >> 2) * (width >> 3) + (x >> 3);
     return t[tile * 32 + (((y & 3) << 3) | (x & 7))];
 }
 
-Rgb lerp(Rgb dark, Rgb light, int i15)
-{
-    return { dark.r + (light.r - dark.r) * i15 / 15, dark.g + (light.g - dark.g) * i15 / 15,
-        dark.b + (light.b - dark.b) * i15 / 15 };
+Rgb lerp(Rgb dark, Rgb light, int i15) {
+    return {dark.r + (light.r - dark.r) * i15 / 15, dark.g + (light.g - dark.g) * i15 / 15,
+            dark.b + (light.b - dark.b) * i15 / 15};
 }
 
 // IA4 (N64 IA8) drawn with the menu's combiner: (PRIM - ENV) * I + ENV, alpha from the texture.
-void draw_ia4(Canvas& c, const std::uint8_t* t, int size, int x0, int y0, Rgb prim, Rgb env, int scale)
-{
+void draw_ia4(Canvas& c, const std::uint8_t* t, int size, int x0, int y0, Rgb prim, Rgb env, int scale) {
     for (int y = 0; y < size * scale; ++y) {
         for (int x = 0; x < size * scale; ++x) {
             const std::uint8_t v = texel8(t, size, x / scale, y / scale);
@@ -134,29 +127,27 @@ void draw_ia4(Canvas& c, const std::uint8_t* t, int size, int x0, int y0, Rgb pr
     }
 }
 
-void draw_acre(Canvas& c, const std::uint8_t* t, const unsigned short* pal, int x0, int y0)
-{
+void draw_acre(Canvas& c, const std::uint8_t* t, const unsigned short* pal, int x0, int y0) {
     for (int y = 0; y < kAcre; ++y) {
         for (int x = 0; x < kAcre; ++x) {
             const unsigned v = pal[texel4(t, 32, x / kAcreScale, y / kAcreScale)];
             if (v & 0x8000) {
                 c.blend(x0 + x, y0 + y,
-                    { static_cast<int>((v >> 10) & 31) * 255 / 31, static_cast<int>((v >> 5) & 31) * 255 / 31,
-                        static_cast<int>(v & 31) * 255 / 31 },
-                    255);
+                        {static_cast<int>((v >> 10) & 31) * 255 / 31, static_cast<int>((v >> 5) & 31) * 255 / 31,
+                         static_cast<int>(v & 31) * 255 / 31},
+                        255);
             } else {
                 c.blend(x0 + x, y0 + y,
-                    { static_cast<int>((v >> 8) & 15) * 17, static_cast<int>((v >> 4) & 15) * 17,
-                        static_cast<int>(v & 15) * 17 },
-                    static_cast<int>((v >> 12) & 7) * 255 / 7);
+                        {static_cast<int>((v >> 8) & 15) * 17, static_cast<int>((v >> 4) & 15) * 17,
+                         static_cast<int>(v & 15) * 17},
+                        static_cast<int>((v >> 12) & 7) * 255 / 7);
             }
         }
     }
 }
 
 // The map cursor's texture is one quarter, mirrored on both axes.
-void draw_cursor(Canvas& c, const std::uint8_t* t, int x0, int y0)
-{
+void draw_cursor(Canvas& c, const std::uint8_t* t, int x0, int y0) {
     for (int y = 0; y < kAcre; ++y) {
         for (int x = 0; x < kAcre; ++x) {
             const int u = x * 32 / kAcre, v = y * 32 / kAcre;
@@ -168,8 +159,7 @@ void draw_cursor(Canvas& c, const std::uint8_t* t, int x0, int y0)
 }
 
 int draw_text(Canvas& c, const std::uint8_t* font, const unsigned char* text, int len, int x0, int y0, Rgb col,
-    int scale = 1)
-{
+              int scale = 1) {
     int x = x0;
     for (int n = 0; n < len; ++n) {
         const unsigned char ch = text[n];
@@ -185,8 +175,7 @@ int draw_text(Canvas& c, const std::uint8_t* font, const unsigned char* text, in
     return x - x0;
 }
 
-int text_width(const unsigned char* text, int len, int scale = 1)
-{
+int text_width(const unsigned char* text, int len, int scale = 1) {
     int w = 0;
     for (int n = 0; n < len; ++n) {
         w += pc_town_map_char_width(text[n]) * scale;
@@ -194,23 +183,20 @@ int text_width(const unsigned char* text, int len, int scale = 1)
     return w;
 }
 
-int draw_ascii(Canvas& c, const std::uint8_t* font, const char* text, int x, int y, Rgb col, int scale = 1)
-{
+int draw_ascii(Canvas& c, const std::uint8_t* font, const char* text, int x, int y, Rgb col, int scale = 1) {
     return draw_text(c, font, reinterpret_cast<const unsigned char*>(text), static_cast<int>(std::strlen(text)), x, y,
-        col, scale);
+                     col, scale);
 }
 
 // Names are padded with spaces to their fixed length.
-int name_length(const unsigned char* name, int size)
-{
+int name_length(const unsigned char* name, int size) {
     while (size > 0 && name[size - 1] == ' ') {
         --size;
     }
     return size;
 }
 
-void compose(Canvas& c, const pc_town_map_state& s, int selected)
-{
+void compose(Canvas& c, const pc_town_map_state& s, int selected) {
     pc_town_map_art art{};
     pc_town_map_get_art(&art);
 
@@ -264,9 +250,9 @@ void compose(Canvas& c, const pc_town_map_state& s, int selected)
             if (kind == 0) {
                 break;
             }
-            const Rgb col = kind == PC_TOWN_MAP_RESIDENT ? kResident
-                : kind == PC_TOWN_MAP_FREE_HOUSE         ? kFreeHouse
-                                                         : kBuilding;
+            const Rgb col = kind == PC_TOWN_MAP_RESIDENT     ? kResident
+                            : kind == PC_TOWN_MAP_FREE_HOUSE ? kFreeHouse
+                                                             : kBuilding;
             const unsigned char* label = s.label[sel_z][sel_x][i];
             centred(label, name_length(label, 8), kGridY + 120 + i * 40, col, 2);
         }
@@ -274,10 +260,10 @@ void compose(Canvas& c, const pc_town_map_state& s, int selected)
     }
     centred(s.player, name_length(s.player, 8), kGridY + 50, kText, 2);
 
-    static const char* const weekdays[] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
-        "Saturday" };
-    static const char* const months[] = { "Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.",
-        "Oct.", "Nov.", "Dec." };
+    static const char* const weekdays[] = {"Sunday",   "Monday", "Tuesday", "Wednesday",
+                                           "Thursday", "Friday", "Saturday"};
+    static const char* const months[] = {"Jan.", "Feb.", "Mar.",  "Apr.", "May",  "June",
+                                         "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."};
     centred_ascii(weekdays[s.weekday % 7], kGridY + 108, kText, 2);
     std::snprintf(line, sizeof line, "%s %d", months[(s.month + 11) % 12], s.day);
     centred_ascii(line, kGridY + 140, kText, 2);
@@ -295,8 +281,7 @@ void compose(Canvas& c, const pc_town_map_state& s, int selected)
     centred_ascii("Bells", kGridY + 334, kText, 2);
 }
 
-void write_ppm(const char* path, const std::uint8_t* rgba, int w, int h, bool flip)
-{
+void write_ppm(const char* path, const std::uint8_t* rgba, int w, int h, bool flip) {
     std::FILE* f = std::fopen(path, "wb");
     if (f == nullptr) {
         return;
@@ -311,49 +296,47 @@ void write_ppm(const char* path, const std::uint8_t* rgba, int w, int h, bool fl
     std::fclose(f);
 }
 
-
 struct Gl {
     void* context = nullptr;
     GLuint program = 0, texture = 0;
     GLint position = -1;
     unsigned serial = ~0u;
 #define GL_FN(type, name) type name = nullptr;
-#define GL_FUNCTIONS(X)                                                                                           \
-    X(PFNGLCREATESHADERPROC, CreateShader)                                                                       \
-    X(PFNGLSHADERSOURCEPROC, ShaderSource)                                                                       \
-    X(PFNGLCOMPILESHADERPROC, CompileShader)                                                                     \
-    X(PFNGLCREATEPROGRAMPROC, CreateProgram)                                                                     \
-    X(PFNGLATTACHSHADERPROC, AttachShader)                                                                       \
-    X(PFNGLBINDATTRIBLOCATIONPROC, BindAttribLocation)                                                           \
-    X(PFNGLLINKPROGRAMPROC, LinkProgram)                                                                         \
-    X(PFNGLGETPROGRAMIVPROC, GetProgramiv)                                                                       \
-    X(PFNGLUSEPROGRAMPROC, UseProgram)                                                                           \
-    X(PFNGLGETUNIFORMLOCATIONPROC, GetUniformLocation)                                                           \
-    X(PFNGLUNIFORM1IPROC, Uniform1i)                                                                             \
-    X(PFNGLGENTEXTURESPROC, GenTextures)                                                                         \
-    X(PFNGLBINDTEXTUREPROC, BindTexture)                                                                         \
-    X(PFNGLACTIVETEXTUREPROC, ActiveTexture)                                                                     \
-    X(PFNGLTEXPARAMETERIPROC, TexParameteri)                                                                     \
-    X(PFNGLTEXIMAGE2DPROC, TexImage2D)                                                                           \
-    X(PFNGLPIXELSTOREIPROC, PixelStorei)                                                                         \
-    X(PFNGLVIEWPORTPROC, Viewport)                                                                               \
-    X(PFNGLDISABLEPROC, Disable)                                                                                 \
-    X(PFNGLBINDBUFFERPROC, BindBuffer)                                                                           \
-    X(PFNGLENABLEVERTEXATTRIBARRAYPROC, EnableVertexAttribArray)                                                 \
-    X(PFNGLDISABLEVERTEXATTRIBARRAYPROC, DisableVertexAttribArray)                                               \
-    X(PFNGLVERTEXATTRIBPOINTERPROC, VertexAttribPointer)                                                         \
-    X(PFNGLDRAWARRAYSPROC, DrawArrays)                                                                           \
+#define GL_FUNCTIONS(X)                                                                                                \
+    X(PFNGLCREATESHADERPROC, CreateShader)                                                                             \
+    X(PFNGLSHADERSOURCEPROC, ShaderSource)                                                                             \
+    X(PFNGLCOMPILESHADERPROC, CompileShader)                                                                           \
+    X(PFNGLCREATEPROGRAMPROC, CreateProgram)                                                                           \
+    X(PFNGLATTACHSHADERPROC, AttachShader)                                                                             \
+    X(PFNGLBINDATTRIBLOCATIONPROC, BindAttribLocation)                                                                 \
+    X(PFNGLLINKPROGRAMPROC, LinkProgram)                                                                               \
+    X(PFNGLGETPROGRAMIVPROC, GetProgramiv)                                                                             \
+    X(PFNGLUSEPROGRAMPROC, UseProgram)                                                                                 \
+    X(PFNGLGETUNIFORMLOCATIONPROC, GetUniformLocation)                                                                 \
+    X(PFNGLUNIFORM1IPROC, Uniform1i)                                                                                   \
+    X(PFNGLGENTEXTURESPROC, GenTextures)                                                                               \
+    X(PFNGLBINDTEXTUREPROC, BindTexture)                                                                               \
+    X(PFNGLACTIVETEXTUREPROC, ActiveTexture)                                                                           \
+    X(PFNGLTEXPARAMETERIPROC, TexParameteri)                                                                           \
+    X(PFNGLTEXIMAGE2DPROC, TexImage2D)                                                                                 \
+    X(PFNGLPIXELSTOREIPROC, PixelStorei)                                                                               \
+    X(PFNGLVIEWPORTPROC, Viewport)                                                                                     \
+    X(PFNGLDISABLEPROC, Disable)                                                                                       \
+    X(PFNGLBINDBUFFERPROC, BindBuffer)                                                                                 \
+    X(PFNGLENABLEVERTEXATTRIBARRAYPROC, EnableVertexAttribArray)                                                       \
+    X(PFNGLDISABLEVERTEXATTRIBARRAYPROC, DisableVertexAttribArray)                                                     \
+    X(PFNGLVERTEXATTRIBPOINTERPROC, VertexAttribPointer)                                                               \
+    X(PFNGLDRAWARRAYSPROC, DrawArrays)                                                                                 \
     X(PFNGLREADPIXELSPROC, ReadPixels)
     GL_FUNCTIONS(GL_FN)
 };
 Gl s_gl;
 Canvas s_canvas;
 
-bool load_gl(Gl& gl)
-{
+bool load_gl(Gl& gl) {
     bool ok = true;
-#define GL_LOAD(type, name)                                                                                      \
-    gl.name = reinterpret_cast<type>(SDL_GL_GetProcAddress("gl" #name));                                         \
+#define GL_LOAD(type, name)                                                                                            \
+    gl.name = reinterpret_cast<type>(SDL_GL_GetProcAddress("gl" #name));                                               \
     ok = ok && gl.name != nullptr;
     GL_FUNCTIONS(GL_LOAD)
     if (!ok) {
@@ -391,8 +374,7 @@ bool load_gl(Gl& gl)
     return true;
 }
 
-void draw(const spo_screen_info* info, void*)
-{
+void draw(const spo_screen_info* info, void*) {
     void* context = SDL_GL_GetCurrentContext();
     if (context != s_gl.context) {
         // A reopened screen has a new context; the old objects went with the old one.
@@ -433,7 +415,7 @@ void draw(const spo_screen_info* info, void*)
     s_gl.Disable(GL_SCISSOR_TEST);
     s_gl.UseProgram(s_gl.program);
     s_gl.BindBuffer(GL_ARRAY_BUFFER, 0);
-    static const float quad[] = { -1.f, -1.f, 1.f, -1.f, -1.f, 1.f, 1.f, 1.f };
+    static const float quad[] = {-1.f, -1.f, 1.f, -1.f, -1.f, 1.f, 1.f, 1.f};
     s_gl.EnableVertexAttribArray(0);
     s_gl.VertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, quad);
     s_gl.DrawArrays(GL_TRIANGLE_STRIP, 0, 4);
@@ -453,8 +435,7 @@ void draw(const spo_screen_info* info, void*)
     s_gl.BindTexture(GL_TEXTURE_2D, 0);
 }
 
-void touch(float x, float y)
-{
+void touch(float x, float y) {
     const int w = s_screen_w.load(), h = s_screen_h.load();
     const int vw = std::min(w, h * kWidth / kHeight), vh = vw * kHeight / kWidth;
     if (vw <= 0 || vh <= 0) {
@@ -489,10 +470,9 @@ std::mutex s_pair_lock;
 Clock::time_point s_panel_down{}, s_window_down{};
 float s_panel_x = 0, s_panel_y = 0;
 bool s_panel_pending = false, s_window_pending = false;
-std::atomic<bool> s_have_panels{ false };
+std::atomic<bool> s_have_panels{false};
 
-void pair_panel_down(float x, float y)
-{
+void pair_panel_down(float x, float y) {
     bool tap = false;
     {
         std::lock_guard lock(s_pair_lock);
@@ -512,8 +492,7 @@ void pair_panel_down(float x, float y)
     }
 }
 
-void pair_window_down()
-{
+void pair_window_down() {
     float x = 0, y = 0;
     bool tap = false;
     {
@@ -542,14 +521,12 @@ struct Panel {
     bool down = false;
 };
 
-bool has_bit(const unsigned long* bits, int bit)
-{
+bool has_bit(const unsigned long* bits, int bit) {
     constexpr int kBits = 8 * sizeof(unsigned long);
     return (bits[bit / kBits] >> (bit % kBits)) & 1;
 }
 
-std::vector<Panel> open_panels()
-{
+std::vector<Panel> open_panels() {
     std::vector<Panel> panels;
     for (int i = 0; i < 32; ++i) {
         char path[32];
@@ -560,7 +537,7 @@ std::vector<Panel> open_panels()
         }
         unsigned long props[INPUT_PROP_CNT / (8 * sizeof(unsigned long)) + 1] = {};
         unsigned long abs[ABS_CNT / (8 * sizeof(unsigned long)) + 1] = {};
-        Panel panel{ fd, {}, {} };
+        Panel panel{fd, {}, {}};
         if (ioctl(fd, EVIOCGPROP(sizeof props), props) >= 0 && has_bit(props, INPUT_PROP_DIRECT) &&
             ioctl(fd, EVIOCGBIT(EV_ABS, sizeof abs), abs) >= 0 && has_bit(abs, ABS_MT_POSITION_X) &&
             has_bit(abs, ABS_MT_POSITION_Y) && ioctl(fd, EVIOCGABS(ABS_MT_POSITION_X), &panel.ax) >= 0 &&
@@ -574,11 +551,10 @@ std::vector<Panel> open_panels()
     return panels;
 }
 
-void read_panels(std::vector<Panel> panels)
-{
+void read_panels(std::vector<Panel> panels) {
     std::vector<pollfd> fds;
     for (const Panel& panel : panels) {
-        fds.push_back({ panel.fd, POLLIN, 0 });
+        fds.push_back({panel.fd, POLLIN, 0});
     }
     while (!fds.empty() && poll(fds.data(), fds.size(), -1) >= 0) {
         for (std::size_t i = 0; i < fds.size(); ++i) {
@@ -602,7 +578,7 @@ void read_panels(std::vector<Panel> panels)
                     } else if (ev.type == EV_SYN && ev.code == SYN_REPORT && p.down) {
                         p.down = false;
                         pair_panel_down(static_cast<float>(p.x - p.ax.minimum) / (p.ax.maximum - p.ax.minimum),
-                            static_cast<float>(p.y - p.ay.minimum) / (p.ay.maximum - p.ay.minimum));
+                                        static_cast<float>(p.y - p.ay.minimum) / (p.ay.maximum - p.ay.minimum));
                     }
                 }
             }
@@ -613,8 +589,7 @@ void read_panels(std::vector<Panel> panels)
     }
 }
 
-bool SDLCALL watch_touch(void*, SDL_Event* event)
-{
+bool SDLCALL watch_touch(void*, SDL_Event* event) {
     if ((event->type != SDL_EVENT_FINGER_DOWN && event->type != SDL_EVENT_MOUSE_BUTTON_DOWN) ||
         !s_open.load(std::memory_order_relaxed)) {
         return true;
@@ -637,11 +612,10 @@ bool SDLCALL watch_touch(void*, SDL_Event* event)
     return true;
 }
 
-const spo_screen_desc s_desc{ sizeof(spo_screen_desc), 0, draw, nullptr, nullptr, 10 };
+const spo_screen_desc s_desc{sizeof(spo_screen_desc), 0, draw, nullptr, nullptr, 10};
 
 // Development captures without a second screen: composes on the main thread.
-void dump_canvas()
-{
+void dump_canvas() {
     static unsigned dumped = ~0u;
     pc_town_map_state state;
     int selected;
@@ -661,8 +635,7 @@ void dump_canvas()
 }
 
 // NOOKERY_TOWN_MAP_TAP="x,y" (0..1 across the screen) keeps tapping there while the town is shown.
-void scripted_tap()
-{
+void scripted_tap() {
     const char* tap = std::getenv("NOOKERY_TOWN_MAP_TAP");
     float x, y;
     if (tap != nullptr && std::sscanf(tap, "%f,%f", &x, &y) == 2) {
@@ -670,14 +643,12 @@ void scripted_tap()
     }
 }
 
-bool env_is(const char* name, const char* a, const char* b)
-{
+bool env_is(const char* name, const char* a, const char* b) {
     const char* v = std::getenv(name);
     return v != nullptr && (std::strcmp(v, a) == 0 || std::strcmp(v, b) == 0);
 }
 
-int internal_panels()
-{
+int internal_panels() {
     DIR* dir = opendir("/sys/class/drm");
     if (dir == nullptr) {
         return 0;
@@ -709,17 +680,15 @@ int internal_panels()
 
 } // namespace
 
-bool detected()
-{
+bool detected() {
     if (env_is("SPO_SECOND_SCREEN", "off", "0")) {
         return false;
     }
     return env_is("SPO_SECOND_SCREEN", "force", "1") || env_is("DEVICE_HAS_DUAL_SCREEN", "Y", "y") ||
-        env_is("DEVICE_HAS_DUAL_SCREEN", "true", "1") || internal_panels() >= 2;
+           env_is("DEVICE_HAS_DUAL_SCREEN", "true", "1") || internal_panels() >= 2;
 }
 
-int set_enabled(int value, void*)
-{
+int set_enabled(int value, void*) {
     if (value != 0 && !s_open.load()) {
         const spo_result result = spo_screen_open(&s_desc);
         s_open = result == SPO_OK;
@@ -733,7 +702,7 @@ int set_enabled(int value, void*)
             }
         }
         std::fprintf(stderr, "[second screen] town map %s (%d)\n", s_open ? "open" : "unavailable",
-            static_cast<int>(result));
+                     static_cast<int>(result));
     } else if (value == 0 && s_open.load()) {
         spo_screen_close();
         s_open = false;
@@ -742,8 +711,7 @@ int set_enabled(int value, void*)
     return 0;
 }
 
-void update()
-{
+void update() {
     const bool open = s_open.load(std::memory_order_relaxed);
     if ((!open && s_dump == nullptr) || ++s_tick % kReadInterval != 0) {
         return;

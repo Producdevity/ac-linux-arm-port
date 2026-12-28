@@ -33,8 +33,8 @@ void log_video() {
     const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(display);
     const char* driver = SDL_GetCurrentVideoDriver();
     if (mode != nullptr) {
-        RuntimeLog.info("Video driver {}, display {}x{} at {:.2f} Hz", driver ? driver : "none", mode->w,
-                        mode->h, mode->refresh_rate);
+        RuntimeLog.info("Video driver {}, display {}x{} at {:.2f} Hz", driver ? driver : "none", mode->w, mode->h,
+                        mode->refresh_rate);
     } else {
         RuntimeLog.info("Video driver {}, display mode unknown: {}", driver ? driver : "none", SDL_GetError());
     }
@@ -62,9 +62,7 @@ extern "C" void acgc_runtime_log_audio_bytes(unsigned bytes) {
     s_audio_bytes.fetch_add(bytes, std::memory_order_relaxed);
 }
 
-extern "C" void acgc_runtime_log_audio_frames(int frames) {
-    s_audio_frames += frames;
-}
+extern "C" void acgc_runtime_log_audio_frames(int frames) { s_audio_frames += frames; }
 
 extern "C" void acgc_runtime_log_tick(double dt_frames) {
     const Uint64 now = SDL_GetTicksNS();

@@ -10,17 +10,15 @@ extern u8 kan_win_cursor_tex[];
 
 static int pc_town_map_scene_shows_town(int scene) {
     switch (scene) {
-        case SCENE_TITLE_DEMO:
-        case SCENE_START_DEMO:
-        case SCENE_START_DEMO2:
-        case SCENE_START_DEMO3:
-        case SCENE_PLAYERSELECT:
-        case SCENE_PLAYERSELECT_2:
-        case SCENE_PLAYERSELECT_3:
-        case SCENE_PLAYERSELECT_SAVE:
-            return FALSE;
-        default:
-            return TRUE;
+    case SCENE_TITLE_DEMO:
+    case SCENE_START_DEMO:
+    case SCENE_START_DEMO2:
+    case SCENE_START_DEMO3:
+    case SCENE_PLAYERSELECT:
+    case SCENE_PLAYERSELECT_2:
+    case SCENE_PLAYERSELECT_3:
+    case SCENE_PLAYERSELECT_SAVE: return FALSE;
+    default: return TRUE;
     }
 }
 
@@ -101,9 +99,9 @@ static void pc_town_map_read_labels(pc_town_map_state* out) {
     }
 
     for (i = 0; i < FG_BLOCK_TOTAL_NUM; i++) {
-        static const int kinds[] = { mRF_BLOCKKIND_SHOP,   mRF_BLOCKKIND_POLICE, mRF_BLOCKKIND_POSTOFFICE,
-                                     mRF_BLOCKKIND_SHRINE, mRF_BLOCKKIND_STATION, mRF_BLOCKKIND_DUMP,
-                                     mRF_BLOCKKIND_MUSEUM, mRF_BLOCKKIND_TAILORS, mRF_BLOCKKIND_DOCK };
+        static const int kinds[] = {mRF_BLOCKKIND_SHOP,   mRF_BLOCKKIND_POLICE,  mRF_BLOCKKIND_POSTOFFICE,
+                                    mRF_BLOCKKIND_SHRINE, mRF_BLOCKKIND_STATION, mRF_BLOCKKIND_DUMP,
+                                    mRF_BLOCKKIND_MUSEUM, mRF_BLOCKKIND_TAILORS, mRF_BLOCKKIND_DOCK};
         int bx = i % FG_BLOCK_X_NUM;
         int bz = i / FG_BLOCK_X_NUM;
         int kind;
@@ -197,6 +195,4 @@ void pc_town_map_get_art(pc_town_map_art* out) {
     }
 }
 
-int pc_town_map_char_width(unsigned char c) {
-    return mFont_GetCodeWidth(c, TRUE);
-}
+int pc_town_map_char_width(unsigned char c) { return mFont_GetCodeWidth(c, TRUE); }

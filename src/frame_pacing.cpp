@@ -33,18 +33,11 @@ constexpr int kMaxFitWindows = 60;
 constexpr double kProbationSeconds = 10.0;
 constexpr double kSettledSeconds = 30.0;
 
-double ms(Clock::duration d)
-{
-    return std::chrono::duration<double, std::milli>(d).count();
-}
+double ms(Clock::duration d) { return std::chrono::duration<double, std::milli>(d).count(); }
 
-double seconds(Clock::duration d)
-{
-    return std::chrono::duration<double>(d).count();
-}
+double seconds(Clock::duration d) { return std::chrono::duration<double>(d).count(); }
 
-std::uint64_t decode_us()
-{
+std::uint64_t decode_us() {
 #ifdef ACGC_STARLET
     return aurora::starlet_backend::feed_microseconds();
 #else
@@ -86,47 +79,36 @@ struct State {
 
 State s;
 
-const char* setting_name(int setting)
-{
+const char* setting_name(int setting) {
     switch (setting) {
-    case acgc::kFrameRate60:
-        return "60";
-    case acgc::kFrameRate30:
-        return "30";
-    default:
-        return "Auto";
+    case acgc::kFrameRate60: return "60";
+    case acgc::kFrameRate30: return "30";
+    default: return "Auto";
     }
 }
 
-int current_rate()
-{
+int current_rate() {
     switch (s.setting) {
-    case acgc::kFrameRate60:
-        return 60;
-    case acgc::kFrameRate30:
-        return 30;
-    default:
-        return s.auto_rate;
+    case acgc::kFrameRate60: return 60;
+    case acgc::kFrameRate30: return 30;
+    default: return s.auto_rate;
     }
 }
 
-void reset_window(Clock::time_point now)
-{
+void reset_window(Clock::time_point now) {
     s.window = AutoWindow{};
     s.window.start = now;
     s.slow_windows = 0;
     s.fit_windows = 0;
 }
 
-void switch_auto(int rate, Clock::time_point now)
-{
+void switch_auto(int rate, Clock::time_point now) {
     s.auto_rate = rate;
     s.last_switch = now;
     reset_window(now);
 }
 
-void update_setting(Clock::time_point now)
-{
+void update_setting(Clock::time_point now) {
     const int setting = acgc::frame_rate_setting();
     if (setting == s.setting) {
         return;
@@ -137,8 +119,7 @@ void update_setting(Clock::time_point now)
     switch_auto(60, now);
 }
 
-void judge_window(Clock::time_point now)
-{
+void judge_window(Clock::time_point now) {
     const double span = seconds(now - s.window.start);
     if (span < kWindowSeconds) {
         return;
@@ -179,8 +160,7 @@ void judge_window(Clock::time_point now)
 
 } // namespace
 
-extern "C" void acgc_pacing_game_start(void)
-{
+extern "C" void acgc_pacing_game_start(void) {
     // Scene loads say nothing about the device.
     s.window = AutoWindow{};
     s.window.start = Clock::now();
@@ -188,8 +168,7 @@ extern "C" void acgc_pacing_game_start(void)
     s.fit_windows = 0;
 }
 
-extern "C" void acgc_pacing_tick_begin(void)
-{
+extern "C" void acgc_pacing_tick_begin(void) {
     const auto now = Clock::now();
     if (!s.started) {
         s.started = true;
@@ -203,8 +182,7 @@ extern "C" void acgc_pacing_tick_begin(void)
     s.decode_start = decode_us();
 }
 
-extern "C" int acgc_pacing_draw_this_tick(void)
-{
+extern "C" int acgc_pacing_draw_this_tick(void) {
     s.logic_end = Clock::now();
     s.logic_done = true;
     const bool draw = g_pc_nes_active != 0 || current_rate() == 60 || s.force_draw || !s.last_drawn;
@@ -214,18 +192,11 @@ extern "C" int acgc_pacing_draw_this_tick(void)
     return draw ? 1 : 0;
 }
 
-extern "C" void acgc_pacing_request_draw(void)
-{
-    s.force_draw = true;
-}
+extern "C" void acgc_pacing_request_draw(void) { s.force_draw = true; }
 
-extern "C" void acgc_pacing_frame_presented(void)
-{
-    s.log.presented++;
-}
+extern "C" void acgc_pacing_frame_presented(void) { s.log.presented++; }
 
-extern "C" void acgc_pacing_tick_end(void)
-{
+extern "C" void acgc_pacing_tick_end(void) {
     const auto now = Clock::now();
     const double work = ms(now - s.tick_start);
     s.log.ticks++;
@@ -257,8 +228,7 @@ extern "C" void acgc_pacing_tick_end(void)
 
 namespace acgc::pacing {
 
-LogWindow take_log_window()
-{
+LogWindow take_log_window() {
     LogWindow w;
     w.ticks = s.log.ticks;
     w.presented = s.log.presented;

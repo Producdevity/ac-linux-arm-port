@@ -21,10 +21,16 @@ out=$(cd "$2" && pwd)
 port="$out/animalcrossing"
 name=animalcrossing
 
-[ -f "$build/bin/Nookery.stripped" ] || { echo "missing $build/bin/Nookery.stripped; run tools/build-docker.sh" >&2; exit 1; }
+[ -f "$build/bin/Nookery.stripped" ] || {
+    echo "missing $build/bin/Nookery.stripped; run tools/build-docker.sh" >&2
+    exit 1
+}
 profile=none
 if grep -q '^ACGC_PROFILE_GENERATE:BOOL=ON' "$build/CMakeCache.txt"; then
-    [ "${PROFILE_TRAINING:-}" = 1 ] || { echo "$build is an instrumented build; set PROFILE_TRAINING=1 to package it for a training run" >&2; exit 1; }
+    [ "${PROFILE_TRAINING:-}" = 1 ] || {
+        echo "$build is an instrumented build; set PROFILE_TRAINING=1 to package it for a training run" >&2
+        exit 1
+    }
     profile=instrumented
 elif grep -q '^ACGC_PROFILE_USE:FILEPATH=.' "$build/CMakeCache.txt"; then
     profile=pgo
@@ -42,7 +48,10 @@ else
     exit 1
 fi
 actual=$(shasum -a 256 "$shim" | cut -d' ' -f1)
-[ "$actual" = "$SHIM_SHA256" ] || { echo "libSDL3.so.0 has SHA-256 $actual, expected $SHIM_SHA256" >&2; exit 1; }
+[ "$actual" = "$SHIM_SHA256" ] || {
+    echo "libSDL3.so.0 has SHA-256 $actual, expected $SHIM_SHA256" >&2
+    exit 1
+}
 
 rm -rf "${port:?}" "${out:?}/$name.zip"
 cp -R "$root/packaging/ports/$name" "$port"
