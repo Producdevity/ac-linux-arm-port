@@ -7,8 +7,7 @@
 namespace acgc::input {
 
 void register_handheld_controller_defaults() {
-    // The trigger axis keeps the digital click Aurora derives from it only while L has no binding
-    // of its own.
+    // The trigger axis keeps the digital click Aurora derives from it only while L has no binding of its own.
     {
         const auto& pad = aurora::pad::controls();
         using aurora::binding::PhysicalInput;
@@ -26,8 +25,7 @@ void register_handheld_controller_defaults() {
         aurora::pad::set_default_controller_bindings(std::move(left));
     }
 
-    // SDL's buttons are positional and these handhelds print the Nintendo layout, so the button
-    // labelled A reports SDL EAST.
+    // SDL's buttons are positional; these handhelds print the Nintendo layout, so their A reports SDL EAST.
     const auto& c = aurora::pad::controls();
     const struct {
         aurora::binding::ControlId control;

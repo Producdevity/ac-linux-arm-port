@@ -2,8 +2,7 @@
 
 namespace acgc {
 
-// Main thread, after the settings are loaded and before the first frame; the overlay refuses later
-// options.
+// Main thread, after the settings are loaded and before the first frame; the overlay refuses later options.
 void register_overlay_settings();
 // Main thread, once per frame.
 void apply_overlay_settings();

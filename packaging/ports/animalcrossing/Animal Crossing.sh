@@ -34,7 +34,6 @@ if [ ${#discs[@]} -eq 0 ]; then
 fi
 echo "Disc: ${discs[0]}"
 
-# Settings, saves and the shader cache stay inside the port folder.
 export XDG_DATA_HOME="$GAMEDIR/runtime"
 cache="$XDG_DATA_HOME/Nookery/starlet"
 mkdir -p "$cache" conf
