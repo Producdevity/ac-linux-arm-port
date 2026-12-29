@@ -1,0 +1,65 @@
+Reason: the game drives the rumble motor from its controller thread, which does not run on PC, so the
+controller never vibrates. The once-per-tick input poll runs the same steps.
+
+diff --git a/src/padmgr.c b/src/padmgr.c
+index 52018a8..525bae9 100644
+--- a/src/padmgr.c
++++ b/src/padmgr.c
+@@ -216,6 +216,23 @@ static void padmgr_ConnectCheck(void) {
+     this->pad_pattern = pattern;
+ }
+ 
++static void padmgr_RumbleUpdate(void) {
++    if (this->rumble.cooldown_frames != 0) {
++        if (this->rumble.cooldown_frames > 1) {
++            this->rumble.cooldown_frames--;
++            padmgr_RumbleStop();
++        } else if (this->rumble.cooldown_frames < 0) {
++            this->rumble.cooldown_frames++;
++            padmgr_RumbleStop();
++        }
++    } else if (this->rumble.rumble_frames == 0) {
++        padmgr_RumbleStop();
++    } else if (this->rumble.reset == FALSE) {
++        padmgr_RumbleControl();
++        this->rumble.rumble_frames--;
++    }
++}
++
+ static void padmgr_HandleRetraceMsg(void) {
+     OSMessageQueue* serial_mq;
+ 
+@@ -249,20 +266,7 @@ static void padmgr_HandleRetraceMsg(void) {
+ 
+     padmgr_UnlockContData();
+ 
+-    if (this->rumble.cooldown_frames != 0) {
+-        if (this->rumble.cooldown_frames > 1) {
+-            this->rumble.cooldown_frames--;
+-            padmgr_RumbleStop();
+-        } else if (this->rumble.cooldown_frames < 0) {
+-            this->rumble.cooldown_frames++;
+-            padmgr_RumbleStop();
+-        }
+-    } else if (this->rumble.rumble_frames == 0) {
+-        padmgr_RumbleStop();
+-    } else if (this->rumble.reset == FALSE) {
+-        padmgr_RumbleControl();
+-        this->rumble.rumble_frames--;
+-    }
++    padmgr_RumbleUpdate();
+ 
+     serial_mq = padmgr_LockSerialMesgQ();
+     padmgr_PakConnectCheck();
+@@ -405,6 +409,11 @@ static void padmgr_UpdatePC(void) {
+ 
+     /* Process cur_pads into pads (button triggers, stick deltas, etc.) */
+     padmgr_HandleDoneReadPadMsg();
++
++    if (this->callback != NULL) {
++        (*this->callback)(this->callback_param);
++    }
++    padmgr_RumbleUpdate();
+ }
+ #endif
+ 
