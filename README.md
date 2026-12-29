@@ -74,7 +74,7 @@ The build is in `build/aarch64` and the package in `dist/animalcrossing` and `di
 
 ### Profile-guided optimization
 
-Release builds use a profile from a run on a device. It covers the game, Aurora, borealis, Starlet and
+Release builds use a profile from runs of the game. It covers the game, Aurora, borealis, Starlet and
 the overlay. The fetched dependencies are built without it, so switching between normal and profile
 builds in `build/aarch64` doesn't rebuild them.
 
